@@ -1,0 +1,103 @@
+
+<div id="qpat" aria-hidden="true"></div>
+<div class="lookpanel" id="lookpanel" role="dialog" aria-labelledby="lk-title" hidden>
+  <div class="lk-head"><b id="lk-title">The look</b><button class="lk-x" id="lk-x" aria-label="Close">×</button></div>
+  <div class="lk-row"><span class="lk-l">Pattern</span><div class="lk-opts" id="lk-kind"></div></div>
+  <div class="lk-row"><span class="lk-l">Palette</span><div class="lk-opts" id="lk-pal"></div></div>
+  <div class="lk-row"><span class="lk-l">Where it sits</span><div class="lk-opts" id="lk-place"></div></div>
+  <div class="lk-row"><span class="lk-l">Wardrobe background</span><div class="lk-opts" id="lk-ground"></div></div>
+</div>
+<style>
+/* the Look study: pattern + palette + placement, applied to the real screens */
+#qpat{position:fixed;pointer-events:none;z-index:0;background-size:cover;background-position:center;transition:opacity .5s}
+.app{position:relative;z-index:1}
+#qpat[data-place="corner"],#qpat[data-place="cards"]{right:-8vw;top:calc(112vh - min(62vmax,900px));top:calc(112lvh - min(62vmax,900px));width:min(62vmax,900px);height:min(62vmax,900px);-webkit-mask:radial-gradient(circle at 78% 80%,#000 0,#000 26%,transparent 66%);mask:radial-gradient(circle at 78% 80%,#000 0,#000 26%,transparent 66%);opacity:.95}
+#qpat[data-place="edge"]{top:0;left:0;height:100vh;height:100lvh;width:30vw;-webkit-mask:linear-gradient(90deg,#000 0,#000 30%,transparent 100%);mask:linear-gradient(90deg,#000 0,#000 30%,transparent 100%);opacity:.9}
+#qpat[data-place="behind"]{top:0;left:0;width:100%;height:100vh;height:100lvh;opacity:.2}
+/* (v45, Tris: the background shifted as a phone's address bar slid away) every pattern is placed from the top and sized to the large viewport (lvh), so the
+   window growing and shrinking under it moves nothing; nothing is anchored to the bottom edge, which is the edge that moves */
+.lookpanel{position:fixed;left:var(--lk-left,16px);top:var(--lk-top,64px);z-index:40;max-height:calc(100dvh - 80px);overflow:auto;width:min(460px,calc(100vw - 32px));background:rgba(22,20,19,.92);color:#F1ECE4;backdrop-filter:blur(10px);border-radius:20px;padding:16px;display:grid;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.4);font:13px/1.4 var(--f-ui,system-ui)}
+.lookpanel[hidden]{display:none}
+.lk-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lk-head b{font:400 21px/1.2 var(--f-voice,Georgia,serif)}
+.lk-x{border:0;border-radius:50%;width:32px;height:32px;background:rgba(255,255,255,.1);color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.lookpanel button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:700px){.lookpanel{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:72dvh}}
+.lk-row{display:grid;gap:8px}
+.lk-l{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,236,228,.6)}
+.lk-opts{display:flex;gap:6px;flex-wrap:wrap}
+.lk-opts button{border:0;border-radius:12px;padding:0;background:none;color:inherit;display:grid;gap:4px;justify-items:center;font-size:11.5px;cursor:pointer}
+.lk-opts .th{width:64px;height:64px;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.lk-opts button[aria-pressed="true"] .th{box-shadow:0 0 0 2px var(--lk-acc,#fff)}
+.lk-opts .sw{display:flex;height:22px;width:56px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.lk-opts .sw i{flex:1}
+.lk-opts button[aria-pressed="true"] .sw{box-shadow:0 0 0 2px var(--lk-acc,#fff)}
+.lk-opts .tx{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.08)}
+.lk-opts button[aria-pressed="true"] .tx{background:var(--lk-acc,#fff);color:var(--lk-acc-ink,#1D1A18)}
+html[data-ground="room"] .again{background:rgba(0,0,0,.35);color:#EEE7DD}
+</style>
+<script>
+(function(){
+const KINDS=[['carved-wood','Carved wood'],['paper-leaves','Paper leaves'],['copper-and-patina','Copper & patina'],['embers','Embers']];
+/* tokens worked from each palette: dark room for the questions, light ground for the wardrobe, four card colours */
+const PALS={
+ 'ember-dusk':{cream:'#F3E3DD',name:'Ember Dusk',sw:['#23161A','#4A2C31','#7B4A4E','#B06A69','#D9A39B','#F3E3DD'],bg:['#4A2C31','#2E1B1F','#160D10'],acc:['#D9A39B','#F3E3DD','#B06A69','#23161A'],soft:'#C9A7A5',ground:'#F3E6E1',ink:'#23161A',mut:'#7B4A4E',cards:['#7B4A4E','#4A2C31','#B06A69','#5A3238']},
+ 'voodoo':{cream:'#EBDDD3',name:'Voodoo',sw:['#45303E','#434252','#675862','#966D69','#BB8B7A','#6A4048'],bg:['#514050','#2F2430','#18121A'],acc:['#BB8B7A','#D9B3A2','#966D69','#1E1418'],soft:'#B7A3AA',ground:'#EEE5E1',ink:'#2A1F27',mut:'#675862',cards:['#6A4048','#434252','#966D69','#45303E']},
+ 'mountain-lake':{cream:'#E8E0D5',name:'Mountain lake',sw:['#C9CCD0','#717D86','#1C1E28','#5E4B57','#C27B68'],bg:['#2E3140','#1C1E28','#0E0F15'],acc:['#C27B68','#DDA08E','#9A5A4A','#1C1E28'],soft:'#A9AFB6',ground:'#E6E8EB',ink:'#1C1E28',mut:'#717D86',cards:['#5E4B57','#717D86','#2F3441','#9A5A4A']},
+ 'sea-mist-to-obsidian':{cream:'#EEE4D3',name:'Sea Mist to Obsidian',sw:['#AFC7C6','#E2CFB3','#C2714F','#56795C','#2B2523'],bg:['#3A4A3E','#2B2523','#161211'],acc:['#C2714F','#E2A07F','#9A5638','#1E1512'],soft:'#B9C7BE',ground:'#F2EADD',ink:'#2B2523',mut:'#56795C',cards:['#A85E40','#56795C','#4F7F80','#3A302C']},
+ 'sunrise-glow':{cream:'#EAD7BF',name:'Sunrise Glow',sw:['#151311','#5B4A3B','#E08A3C','#C99B6A','#EAD7BF'],bg:['#3A3027','#201B16','#0F0D0B'],acc:['#E08A3C','#F2B06C','#B0682A','#1A120A'],soft:'#CDB89E',ground:'#F4E9D9',ink:'#151311',mut:'#5B4A3B',cards:['#B0682A','#5B4A3B','#7A5A3A','#2E2620']},
+ 'infuse':{cream:'#EFE7D9',name:'Infusé',sw:['#EFE7D9','#8D8E5D','#B4633F','#5E5F3C'],bg:['#4A4B30','#2E2F1E','#17170F'],acc:['#B4633F','#D48A64','#8A4A2E','#1E140E'],soft:'#C4C3A6',ground:'#F0E9DC',ink:'#2E2F1E',mut:'#5E5F3C',cards:['#B4633F','#5E5F3C','#8D8E5D','#3F402A']},
+ 'copper-and-leather':{cream:'#F1E2CD',name:'Copper and leather',sw:['#1F1E1D','#5B2F25','#8F4B34','#B96B46','#D9A47B','#F1E2CD'],bg:['#4A2A22','#2A1A16','#140D0B'],acc:['#D9A47B','#F1C9A6','#B96B46','#1F140E'],soft:'#D2B49E',ground:'#F2E5D2',ink:'#1F1E1D',mut:'#8F4B34',cards:['#8F4B34','#5B2F25','#B96B46','#3A2A22']}};
+const PLACES=[['corner','Corner'],['edge','Edge'],['behind','Behind'],['cards','In the cards']];
+/* the default look (see docs/decisions.md): embers behind, Mountain lake, the wardrobe keeps the room */
+const D={kind:'embers',pal:'mountain-lake',place:'behind',ground:'room'};
+const clean=l=>{const o=Object.assign({},D,l||{});if(!PALS[o.pal])o.pal=D.pal;if(!KINDS.some(k=>k[0]===o.kind))o.kind=D.kind;if(!PLACES.some(p=>p[0]===o.place))o.place=D.place;if(o.ground!=='light')o.ground='room';return o};
+let QL=Object.assign({},D),L=Object.assign({},D),onPick=null,onClose=null;
+const $=id=>document.getElementById(id);
+const img=(k,p)=>new URL(`pat/${k}--${p}.webp`,location.href).href;
+function apply(){
+  const QP=PALS[QL.pal],P=PALS[L.pal],r=document.documentElement.style,qu=img(QL.kind,QL.pal),u=img(L.kind,L.pal);
+  [['--fg',QP.cream],['--bg0',QP.bg[0]],['--bg1',QP.bg[1]],['--bg2',QP.bg[2]],['--acc',QP.acc[0]],['--acc-hi',QP.acc[1]],['--acc-lo',QP.acc[2]],['--acc-ink',QP.acc[3]],['--soft',QP.soft]].forEach(([k,v])=>r.setProperty(k,v));
+  {const lp=$('lookpanel').style;lp.setProperty('--lk-acc',P.acc[0]);lp.setProperty('--lk-acc-ink',P.acc[3])}
+  [['--w-acc',P.acc[0]],['--w-acc-ink',P.acc[3]],['--w-acc-hi',P.acc[1]],['--w-bg0',P.bg[0]],['--w-bg1',P.bg[1]],['--w-on',P.cream],['--w-ink',P.ink]].forEach(([k,v])=>r.setProperty(k,v));   /* the new-wardrobe and start-again boxes wear the wardrobe's look, like its menu */   /* the picked look shows in the look's own colour */
+  const q=$('qpat');q.dataset.place=QL.place;q.style.backgroundImage=`url("${qu}")`;
+  const w=$('ward');
+  if(w){const ws=w.style,room=L.ground==='room';
+    ws.setProperty('--ink',P.ink);ws.setProperty('--mut',P.mut);
+    ws.setProperty('--ground',room?'transparent':P.ground);
+    ws.background=room?`radial-gradient(75% 65% at 50% 38%,${P.bg[0]} 0%,${P.bg[1]} 55%,${P.bg[2]} 100%) 0 0/100% ${CSS.supports('height','100lvh')?'100lvh':'100vh'} no-repeat,${P.bg[2]}`:P.ground;   /* (v45) sized once, to the large viewport: the address bar coming and going never rescales it */
+    [['--on',P.cream],['--cream',P.cream],['--cream-ink',P.ink],['--on-mut',P.soft],['--on-acc',P.acc[0]],['--on-acc-ink',P.acc[3]],['--on-acc-hi',P.acc[1]],['--pbg0',P.bg[0]],['--pbg1',P.bg[1]],['--pbg2',P.bg[2]],['--card-a',P.cards[2]],['--card-b',P.cards[0]]].forEach(([k,v])=>ws.setProperty(k,v));
+    w.dataset.ground=L.ground;document.documentElement.dataset.ground=L.ground;
+    ws.setProperty('--wpat-img',`url("${u}")`);ws.setProperty('--wpat-place',L.place);w.dataset.place=L.place;
+    if(window.wardTheme)window.wardTheme({cards:P.cards,cardpat:L.place==='cards'?u:'',theme:{paper:P.ground,ink:P.ink,mut:P.mut,acc:P.acc[0],accHi:P.acc[1],cream:P.cream,pat:u,cardA:P.cards[2],cardB:P.cards[0]}})}
+  if(!$('lookpanel').hidden)draw();
+}
+function draw(){
+  const a=document.activeElement,keep=a&&a.dataset?['lk','lp','lpl','lg'].map(k=>a.dataset[k]!=null?`[data-${k}="${a.dataset[k]}"]`:'').find(Boolean):'';
+  $('lk-kind').innerHTML=KINDS.map(([k,l])=>`<button data-lk="${k}" aria-pressed="${L.kind===k}"><span class="th" style="background-image:url('${img(k,L.pal)}')"></span>${l}</button>`).join('');
+  $('lk-pal').innerHTML=Object.entries(PALS).map(([k,p])=>`<button data-lp="${k}" aria-pressed="${L.pal===k}" title="${p.name}"><span class="sw">${p.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${p.name.split(' ')[0]}</button>`).join('');
+  $('lk-ground').innerHTML=[['room','Dark room'],['light','Light']].map(([k,l])=>`<button data-lg="${k}" aria-pressed="${L.ground===k}"><span class="tx">${l}</span></button>`).join('');
+  const pick=()=>{apply();if(onPick)onPick(Object.assign({},L))};
+  document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{L.ground=b.dataset.lg;pick()});
+  $('lk-place').innerHTML=PLACES.map(([k,l])=>`<button data-lpl="${k}" aria-pressed="${L.place===k}"><span class="tx">${l}</span></button>`).join('');
+  document.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{L.kind=b.dataset.lk;pick()});
+  document.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{L.pal=b.dataset.lp;pick()});
+  document.querySelectorAll('[data-lpl]').forEach(b=>b.onclick=()=>{L.place=b.dataset.lpl;pick()});
+  if(keep){const f=$('lookpanel').querySelector(keep);if(f)f.focus()}
+}
+/* the wardrobe asks for its own look when it opens or switches wardrobe, and opens this panel from its menu */
+function close(){const p=$('lookpanel');if(p.hidden)return;p.hidden=true;onPick=null;const c=onClose;onClose=null;if(c)c()}
+$('lk-x').onclick=close;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lookpanel').hidden){e.stopPropagation();e.preventDefault();close()}},true);
+document.addEventListener('pointerdown',e=>{const p=$('lookpanel');if(!p.hidden&&!e.composedPath().includes(p))close()},true);
+window.applyLook=apply;
+window.FoldedLook={default:Object.assign({},D),
+  setWardrobe(l){if(!$('lookpanel').hidden)close();L=clean(l);apply()},
+  isOpen(){return !$('lookpanel').hidden},
+  open(l,name,cb,closed,at){L=clean(l);onPick=cb;onClose=closed;$('lk-title').textContent=`The look of ${name}`;const p=$('lookpanel');
+    p.hidden=false;
+    if(at){p.style.setProperty('--lk-top',Math.round(at.bottom+8)+'px');p.style.setProperty('--lk-left',Math.round(Math.max(12,Math.min(at.left,innerWidth-p.offsetWidth-12)))+'px')}else{p.style.removeProperty('--lk-top');p.style.removeProperty('--lk-left')}apply();draw();const f=$('lookpanel').querySelector('[aria-pressed="true"]');if(f)f.focus()},
+  close};
+apply();
+})();
+</script>

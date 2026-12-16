@@ -1,0 +1,205 @@
+<title>Wardrobe, Together</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* One live screen at desktop size. The companion asks, you answer, he reacts; shape and cut tiles and colour chips sit in the same frame.
+   Depth grammar: a single light source from above. Raised surfaces carry a 1px top highlight + a soft drop shadow; pressed = scale .97 and shadow shrinks.
+   Background is lit in the centre and falls off to the edges, with fine grain, so it reads as a room rather than a painted wall. */
+:root{
+  --bg0:#2E3140; --bg1:#1C1E28; --bg2:#0E0F15;           /* lit centre → edge; the Mountain lake look (the default in look.html), so nothing flashes before it applies */
+  --fg:#E8E0D5; --soft:#A9AFB6; --line:rgba(243,238,228,.12);
+  --surf:rgba(243,238,228,.055); --surf-hi:rgba(243,238,228,.10);
+  --acc:#C27B68; --acc-hi:#DDA08E; --acc-lo:#9A5A4A; --acc-ink:#1C1E28;
+  --love:#B3CC93; --some:#E7C98F; --never:#E8959A;
+  --f-voice:"Newsreader",Georgia,serif; --f-ui:"Instrument Sans",system-ui,sans-serif; --step:32px; --pill:32px; --hit:32px; --btn:40px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}@media (pointer:coarse){:root{--step:40px;--pill:44px;--hit:40px}}
+html,body{height:100%}
+body{margin:0;color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.5;
+  background:radial-gradient(75% 65% at 50% 38%,var(--bg0) 0%,var(--bg1) 55%,var(--bg2) 100%) fixed,var(--bg1);transition:background .5s}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}/* (v44, Tris's note) a tap or click never highlights words or pops the copy menu; typing boxes still select */body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}
+button:focus-visible{outline:2px solid var(--acc-hi);outline-offset:3px}
+img{display:block}
+.app{min-height:100%;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));padding-block:18px 18px}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.bar .back{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:var(--pill);padding:0 16px 0 12px;border-radius:999px;background:var(--surf-hi);border:0;color:var(--fg);font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.3)}.bar .back:hover:not([disabled]){background:color-mix(in srgb,var(--surf-hi) 70%,var(--fg) 14%)}
+.bar .back[disabled]{visibility:hidden}
+.prog{display:flex;gap:6px}.prog i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:all .3s}.prog i.on{width:22px;background:var(--fg)}.prog i.done{background:var(--soft)}
+
+/* the room: fixed slots so nothing jumps */
+.room{display:grid;align-content:center;justify-items:center;text-align:center;gap:18px;max-width:1080px;width:100%;margin:0 auto}
+.room.enter{animation:enter .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+.past{min-height:46px;display:grid;align-content:end;gap:2px;opacity:.82;font-size:14px}
+.past .pq{font-family:var(--f-voice);font-style:italic;font-size:17px}
+.past .pa{color:var(--acc-hi)}
+.who{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--soft)}
+.who i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:12px;color:var(--acc-ink);
+  background:linear-gradient(180deg,var(--acc-hi),color-mix(in srgb,var(--acc-lo) 62%,var(--acc-hi)));box-shadow:0 0 0 3px rgba(0,0,0,.25),0 0 18px color-mix(in srgb,var(--acc) 35%,transparent)}
+blockquote{margin:0;font-family:var(--f-voice);font-style:italic;font-size:40px;line-height:1.16;text-wrap:balance;max-width:24ch;text-shadow:0 1px 18px rgba(0,0,0,.35)}
+
+/* raised tile */
+.tiles{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.tile{position:relative;border:0;border-radius:20px;padding:14px 12px 12px;width:150px;display:grid;justify-items:center;align-content:start;gap:8px;
+  background:linear-gradient(180deg,var(--surf-hi),var(--surf));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 2px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.28);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
+.tile:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 4px rgba(0,0,0,.35),0 16px 30px rgba(0,0,0,.35)}
+.tile:active{transform:scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.4)}
+.tile img{width:112px;height:112px}
+.tile span{font-size:14.5px;color:var(--soft)}
+.tile.on{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 22%,transparent),color-mix(in srgb,var(--acc) 8%,transparent));
+  box-shadow:inset 0 0 0 1.5px var(--acc),inset 0 1px 0 rgba(255,255,255,.14),0 0 28px color-mix(in srgb,var(--acc) 28%,transparent),0 10px 24px rgba(0,0,0,.3)}
+.tile.on span{color:var(--fg)}
+.tile.on::after{content:"";position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;
+  background:var(--acc) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%231C1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/12px no-repeat;
+  box-shadow:0 1px 3px rgba(0,0,0,.4);animation:pop .25s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.3)}to{transform:none}}
+.tile.small{width:126px}.tile.small img{width:88px;height:88px}
+
+/* reserved second row */
+.followup{display:grid;gap:12px;justify-items:center;min-height:188px;transition:opacity .3s}
+.followup.wait{opacity:0;pointer-events:none}
+.sub{margin:0;font-family:var(--f-voice);font-style:italic;font-size:21px}
+
+/* enamel colour chips */
+.chips{display:flex;gap:12px;justify-content:center}
+.chip{position:relative;width:78px;height:78px;border:0;border-radius:22px 22px 6px 22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 14px rgba(0,0,0,.18),0 2px 3px rgba(0,0,0,.35),0 10px 20px rgba(0,0,0,.28);
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.chip::before{content:"";position:absolute;inset:4px 8px auto;height:32%;border-radius:16px 16px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none}
+.chip:hover{transform:translateY(-3px)}
+.chip:active{transform:scale(.95)}
+.chip.on{transform:translateY(-8px);box-shadow:0 0 0 3px var(--bg1),0 0 0 5px var(--fg),inset 0 1px 0 rgba(255,255,255,.35),0 16px 26px rgba(0,0,0,.35)}
+.chip.on::after{content:"";position:absolute;bottom:8px;right:8px;width:16px;height:16px;border-radius:50%;
+  background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/11px no-repeat;animation:pop .25s cubic-bezier(.2,1.6,.4,1) both}
+.scale{display:flex;justify-content:space-between;width:600px;font-size:12px;color:var(--soft);margin-top:-6px}
+.reply{border:0;border-radius:18px 18px 5px 18px;padding:10px 18px;font-size:14.5px;
+  background:linear-gradient(180deg,var(--surf-hi),var(--surf));box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 2px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.22);transition:transform .15s}
+.reply:hover{transform:translateY(-2px)}.reply:active{transform:scale(.97)}
+
+/* cuts with segmented verdicts */
+.cuts{display:grid;grid-template-columns:repeat(6,156px);gap:14px 12px;justify-content:center}
+.cut{display:grid;justify-items:center;gap:6px;padding:10px 6px 10px;border-radius:18px;background:linear-gradient(180deg,var(--surf-hi),var(--surf));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3),0 8px 18px rgba(0,0,0,.2);transition:box-shadow .2s}
+.cut img{width:84px;height:84px;transition:opacity .2s,filter .2s}
+.cut b{font-weight:500;font-size:13.5px}
+.cut[data-v="love"]{box-shadow:inset 0 0 0 1.5px var(--love),0 0 22px color-mix(in srgb,var(--love) 22%,transparent),0 8px 18px rgba(0,0,0,.2)}
+.cut[data-v="some"]{box-shadow:inset 0 0 0 1.5px var(--some),0 8px 18px rgba(0,0,0,.2)}
+.cut[data-v="never"]{box-shadow:inset 0 0 0 1.5px var(--never),0 8px 18px rgba(0,0,0,.2)}
+.cut[data-v="never"] img{opacity:.3;filter:grayscale(1)}
+.seg{display:flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.05)}
+.seg button{border:0;background:none;width:40px;height:30px;border-radius:999px;font-size:14px;color:var(--soft);transition:background .15s,color .15s,box-shadow .15s}
+.seg button:hover{color:var(--fg)}
+.seg button.on{color:#16140F;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.45)}
+.seg button.love.on{background:linear-gradient(180deg,#C8DDA9,#97B275)}
+.seg button.some.on{background:linear-gradient(180deg,#F2DCAD,#CFAE6C)}
+.seg button.never.on{background:linear-gradient(180deg,#F3B1B4,#C9737A)}
+
+.cvoice{min-height:30px;font-family:var(--f-voice);font-style:italic;font-size:19px;color:var(--love);transition:opacity .25s}
+.foot{display:flex;justify-content:center;padding-top:6px}
+.next{border:0;border-radius:999px;padding:8px 22px;font-weight:500;font-size:14px;color:var(--fg);display:inline-flex;gap:8px;align-items:center;
+  background:linear-gradient(180deg,var(--surf-hi),var(--surf));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent),0 1px 2px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.22);
+  transition:transform .15s,box-shadow .15s,color .15s}
+.next::after{content:"→";color:var(--acc-hi);transition:transform .15s}
+.next:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px var(--acc),0 2px 4px rgba(0,0,0,.35),0 10px 20px rgba(0,0,0,.28)}
+.next:hover::after{transform:translateX(3px)}
+.fams{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:760px}
+.fams button{border:0;background:none;display:flex;gap:6px;align-items:center;padding:5px 10px;border-radius:999px;font-size:13px;color:var(--soft)}
+.fams button i{width:10px;height:10px;border-radius:50%;display:block;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.fams button b{font-weight:500;font-size:11px;color:var(--acc-hi)}
+.fams button:hover{color:var(--fg)}
+.fams button.on{color:var(--fg);background:var(--surf-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.35)}
+.next:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.4)}
+.next[disabled]{filter:grayscale(.7) brightness(.7);cursor:default;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <div class="bar">
+    <button class="back" id="back">← Back</button>
+    <div class="prog" id="prog" aria-hidden="true"></div>
+  </div>
+  <main id="room" class="room"></main>
+  <div class="foot"><button class="next" id="next">Next</button></div>
+</div>
+
+<script>
+(function(){
+const SH=[['hourglass','Hourglass'],['pear','Pear'],['round','Round'],['straight','Straight'],['invtri','Inverted triangle']];
+const FAMS=[['Greens','#3E7454'],['Blues','#2F5A86'],['Reds','#9A2F35'],['Oranges','#B5562B'],['Yellows','#C4962F'],['Browns','#74502F'],['Purples','#674789'],['Pinks','#C0607E'],['Greys','#6B7176']];
+const CUTS=[['square','Square'],['vneck','V-neck'],['wrapneck','Wrap'],['offshoulder','Off-shoulder'],['henley','Henley'],['halter','Halter'],['puff','Puffed'],['bishop','Bishop'],['sleeveless','Sleeveless'],['straight','Straight leg'],['wide','Wide leg'],['flare','Flare']];
+const hex2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(h,t,a)=>{const x=hex2(h),y=t==='w'?[246,243,238]:[10,12,14];return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*a).toString(16).padStart(2,'0')).join('')};
+const seven=h=>[mix(h,'w',.7),mix(h,'w',.46),mix(h,'w',.23),h,mix(h,'b',.22),mix(h,'b',.44),mix(h,'b',.62)];
+const body=(k,b='medium')=>`bodies/f-${k}-${b}.png`;
+const STEPS=['shape','colours','cuts'];
+const S={step:0,shape:null,build:null,fam:0,shades:{},cuts:{}};
+const room=document.getElementById('room'),$=id=>document.getElementById(id);
+
+/* Build a screen once (with its entrance); after that, only patch what changed. */
+function screen(){
+  const s=STEPS[S.step];let h='';
+  if(s==='shape'){h=`<div class="past"></div><div class="who"><i>Ro</i>Rowan</div>
+    <blockquote>Start with the easy one. Which shape is closest to you?</blockquote>
+    <div class="tiles" id="shapes">${SH.map(([k,l])=>`<button class="tile" data-k="${k}"><img src="${body(k)}" alt=""><span>${l}</span></button>`).join('')}</div>
+    <div class="followup wait" id="fu"><p class="sub">And how full?</p><div class="tiles" id="builds"></div></div>
+    <div class="cvoice" id="ry"></div>`}
+  if(s==='colours'){h=`<div class="past"><div class="pq">Which shape is closest to you?</div><div class="pa" id="pa"></div></div><div class="who"><i>Ro</i>Rowan</div>
+    <blockquote id="cq"></blockquote><div class="chips" id="chips"></div><div class="scale"><span>lighter</span><span>deeper</span></div>
+    <button class="reply" id="nextfam"></button><div class="fams" id="fams"></div><div class="cvoice" id="ry"></div>`}
+  if(s==='cuts'){h=`<div class="past"><div class="pq">Which of these would you actually wear?</div><div class="pa" id="pa"></div></div><div class="who"><i>Ro</i>Rowan</div>
+    <blockquote>Now the shapes. What do you love, and what should I never bring you?</blockquote>
+    <div class="cuts">${CUTS.map(([k,l])=>`<div class="cut" data-cut="${k}"><img src="cuts/${k}.png" alt=""><b>${l}</b><div class="seg" role="group" aria-label="${l}">${[['love','♥','Love'],['some','~','Sometimes'],['never','✕','Never']].map(([v,g,t])=>`<button class="${v}" data-k="${k}" data-v="${v}" aria-label="${t}" title="${t}">${g}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="cvoice" id="ry"></div>`}
+  room.classList.remove('enter');void room.offsetWidth;room.innerHTML=h;room.classList.add('enter');
+  wire();patch();
+}
+function wire(){
+  room.querySelectorAll('#shapes .tile').forEach(b=>b.onclick=()=>{S.shape=b.dataset.k;if(!S.build)S.build='medium';patch()});
+  const nf=$('nextfam');if(nf)nf.onclick=()=>{if(S.fam<FAMS.length-1){S.fam++;patch(true)}else{S.step++;screen()}};
+  room.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S.cuts[k]=S.cuts[k]===v?undefined:v;patch()});
+}
+function say(t){const r=$('ry');if(!r)return;const txt=t?`“${t}”`:'';if(r.textContent!==txt){r.style.opacity=0;setTimeout(()=>{r.textContent=txt;r.style.opacity=1},140)}}
+function patch(famChanged){
+  const s=STEPS[S.step];
+  if(s==='shape'){
+    room.querySelectorAll('#shapes .tile').forEach(b=>b.classList.toggle('on',b.dataset.k===S.shape));
+    const fu=$('fu');fu.classList.toggle('wait',!S.shape);
+    if(S.shape){const bx=$('builds');const want=SH.find(x=>x[0]===S.shape)[0];
+      if(bx.dataset.for!==want){bx.dataset.for=want;bx.innerHTML=['slight','medium','full'].map((b,i)=>`<button class="tile small" data-b="${b}"><img src="${body(want,b)}" alt=""><span>${['Slighter','In between','Fuller'][i]}</span></button>`).join('');
+        bx.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{S.build=t.dataset.b;patch()})}
+      bx.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on',t.dataset.b===S.build))}
+    say(S.shape?'Good. That tells me a lot already.':'');
+    $('next').disabled=!S.shape;
+  }
+  if(s==='colours'){
+    $('pa').textContent=`${S.shape?SH.find(x=>x[0]===S.shape)[1]:'Pear'}, ${({slight:'slighter',medium:'in between',full:'fuller'})[S.build||'medium']}`;
+    const [n,c]=FAMS[S.fam],ch=$('chips');
+    const fb=$('fams');fb.innerHTML=FAMS.map(([fn,fc],i)=>{const k=seven(fc).filter(x=>S.shades[x]).length;return `<button class="${i===S.fam?'on':''}" data-fi="${i}"><i style="background:${fc}"></i>${fn}${k?`<b>${k}</b>`:''}</button>`}).join('');
+    fb.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{S.fam=+b.dataset.fi;patch(true)});
+    if(famChanged||!ch.children.length){$('cq').textContent=`${n}. Which of these would you actually wear?`;$('nextfam').textContent=S.fam<FAMS.length-1?`Take me to the ${FAMS[S.fam+1][0].toLowerCase()}`:`That's my colours, on to shapes`;
+      ch.innerHTML=seven(c).map((x,i)=>`<button class="chip" style="background:${x}" data-x="${x}" aria-label="${n} shade ${i+1}"></button>`).join('');
+      ch.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.shades[b.dataset.x]=!S.shades[b.dataset.x];patch()})}
+    ch.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',!!S.shades[b.dataset.x]));
+    const cnt=seven(c).filter(x=>S.shades[x]).length;say(cnt?(cnt>3?'Plenty to work with.':'Noted.'):'');
+    $('next').disabled=false;
+  }
+  if(s==='cuts'){
+    $('pa').textContent=`${Object.keys(S.shades).filter(k=>S.shades[k]).length||'Some'} shades`;
+    room.querySelectorAll('.cut').forEach(el=>{const v=S.cuts[el.dataset.cut];if(v)el.dataset.v=v;else delete el.dataset.v;
+      el.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))});
+    const nv=Object.values(S.cuts).filter(v=>v==='never').length;say(nv?`${nv===1?'One never':nv+' nevers'}. I won't even look at them.`:'');
+    $('next').disabled=false;
+  }
+  $('prog').innerHTML=['who','shape','colours','cuts','fetch'].map((_,i)=>`<i class="${i===S.step+1?'on':i<S.step+1?'done':''}"></i>`).join('');
+  $('back').disabled=S.step===0;
+}
+$('next').onclick=()=>{if(S.step<STEPS.length-1){S.step++;screen()}else{S.step=0;screen()}};
+$('back').onclick=()=>{if(S.step>0){S.step--;screen()}};
+screen();
+})();
+</script>

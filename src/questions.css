@@ -1,0 +1,421 @@
+
+/* added for the whole run: who, fetch, thinking, and the hand-over into the wardrobe */
+.face{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-voice);font-size:44px;color:var(--acc-ink);
+  background:radial-gradient(70% 70% at 40% 30%,var(--acc-hi),color-mix(in srgb,var(--acc-lo) 62%,var(--acc-hi)));box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -10px 18px rgba(0,0,0,.2),0 8px 18px rgba(0,0,0,.3)}
+.face.ry{background:radial-gradient(70% 70% at 40% 30%,#9DB8A2,#74947C)}
+/* v44: a host's own colour for a companion (host.md, colour). --tone is theirs; --tone-hi is how much of it stays in the tint on these dark grounds. */
+.face.tc{background:radial-gradient(70% 70% at 40% 30%,color-mix(in srgb,var(--tone) 80%,white),color-mix(in srgb,var(--tone) 80%,black));color:var(--tone-ink)}
+.wh.tc i,.who i.tc{background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 80%,white),color-mix(in srgb,var(--tone) 80%,black));color:var(--tone-ink)}
+.cvoice.tc,.ln .spk.tc{color:color-mix(in srgb,var(--tone) var(--tone-hi),white)}
+.face.la{background:radial-gradient(70% 70% at 40% 30%,#A9B7C9,#8497B0)}
+.glyph{width:112px;height:112px;display:grid;place-items:center;color:var(--fg)}
+.glyph svg{width:64px;height:64px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.tile small{display:block;font-size:12px;color:var(--soft);opacity:1;margin-top:-6px;max-width:16ch;line-height:1.35}
+.otherset{background:none;border:0;color:var(--soft);font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:var(--hit);padding:0 12px}
+.caps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cap{display:grid;justify-items:center;gap:6px;padding:10px 12px;border-radius:18px;min-width:112px;background:linear-gradient(180deg,var(--surf-hi),var(--surf));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3),0 8px 18px rgba(0,0,0,.2)}
+.cap b{font-weight:500;font-size:13.5px;color:var(--soft)}
+.cap .st{display:flex;align-items:center;gap:6px;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+.cap .st button{border:0;width:var(--step);height:var(--step);border-radius:50%;background:var(--surf-hi);font-size:16px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(0,0,0,.4)}
+.cap .st span{min-width:2.2ch;text-align:center;font-family:var(--f-voice);font-size:21px}
+.opts{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:34px;font-size:13.5px;color:var(--soft)}
+.opts label{display:flex;gap:8px;align-items:center}
+.opts select{font:inherit;color:var(--fg);background:rgba(0,0,0,.28);border:0;border-radius:999px;padding:5px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+.tog{position:relative;width:40px;height:24px;border-radius:999px;border:0;padding:0;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);transition:background .2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}
+.tog[aria-checked="true"]{background:var(--acc-lo)}
+.tog[aria-checked="true"]::after{transform:translateX(16px)}
+/* finding in shops: where from, and the one country it's for */
+.where{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
+.placeline{margin:0;font-size:13px;color:var(--soft)}
+/* how far to go (v32): three steps, Plain to start */
+.whimsy{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:3px;border-radius:18px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.45);max-width:100%}
+.wsw{border:0;background:none;color:var(--soft);font:inherit;font-size:13px;line-height:1.15;border-radius:999px;padding:6px 14px}
+.wsw[aria-checked="true"]{background:var(--acc);color:var(--acc-ink,#1c1408)}
+.placeask{display:grid;gap:4px;justify-items:center}
+.placeask input{font:inherit;color:var(--fg);background:rgba(0,0,0,.28);border:0;border-radius:999px;padding:6px 14px;width:17ch;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+.placeask small{font-size:12px;color:var(--soft)}
+.looking{display:grid;gap:12px;text-align:left;width:min(640px,100%);min-height:380px;align-content:start}
+.looking .ln{font-family:var(--f-voice);font-style:italic;font-size:21px;line-height:1.35;animation:lin .45s ease both;display:flex;gap:12px;align-items:baseline}
+.looking .ln i{font-style:normal;font-family:var(--f-ui);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;flex:none;position:relative;top:-3px}
+.looking .ln.kept i{background:color-mix(in srgb,var(--love) 22%,transparent);color:var(--love)}
+.looking .ln.binned{color:color-mix(in srgb,var(--fg) 84%,transparent)}
+.looking .ln.binned i{background:color-mix(in srgb,var(--never) 22%,transparent);color:var(--never)}
+@keyframes lin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc-hi);margin-left:8px;animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{opacity:.2}}
+.openit{margin-top:8px;opacity:0;transition:opacity .4s}
+.openit.ready{opacity:1}
+.foot.gone{visibility:hidden}
+/* hand-over */
+#ward{position:fixed;inset:0;width:100%;height:100%;border:0;background:#E9ECEF;opacity:0;pointer-events:none;transition:opacity .7s ease;z-index:10}
+#ward.on{opacity:1;pointer-events:auto}
+.again{position:fixed;left:16px;bottom:14px;z-index:60;border:0;border-radius:999px;padding:6px 12px;font-size:12.5px;background:rgba(29,33,38,.08);color:#4A515B;display:none}
+.again.on{display:block}
+html[data-ward-modal] .again{display:none}
+/* (v45, Wren's note: on a phone it covered the companion's line, Bring me more and the whimsy choice as they scrolled under it) on a phone
+   the button floats over nothing: it is slotted into the wardrobe (openWardrobe) and sits in the page's flow, at the very end, below
+   everything; on a wide screen, where the wardrobe never scrolls, it stays in the corner */
+@media (max-width:700px){.again.on{position:static;justify-self:center;align-self:start;margin:8px auto 0;background:#2a2f36;color:#f2ede4;box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:36px;padding:0 14px}}
+
+.skip{position:fixed;left:16px;bottom:14px;z-index:5;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--soft)}
+.skip select{font:inherit;font-size:12.5px;color:var(--fg);background:rgba(0,0,0,.28);border:0;border-radius:999px;padding:6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.45);cursor:pointer}
+.skip.gone{display:none}
+
+.comfy{display:grid;gap:10px;justify-items:center;margin-top:4px}
+.comfy .sub{font-size:18px}
+.cchips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:1040px}
+.cchip{border:0;border-radius:999px;padding:7px 13px;font-size:13px;color:var(--soft);background:linear-gradient(180deg,var(--surf-hi),var(--surf));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.18);transition:transform .15s,color .15s}
+.cchip:hover{transform:translateY(-2px);color:var(--fg)}
+.cchip[aria-pressed="true"]{color:var(--fg);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 26%,transparent),color-mix(in srgb,var(--acc) 10%,transparent));box-shadow:inset 0 0 0 1.5px var(--acc),0 0 16px color-mix(in srgb,var(--acc) 22%,transparent)}
+
+@media (max-height:820px){.room blockquote{font-size:32px}.cut img{width:64px;height:64px}.cuts{gap:10px}.cut{padding:8px 6px}.past{min-height:30px}.room{gap:12px}.comfy{gap:6px}}
+
+@media (max-height:760px){.room blockquote{font-size:28px}.cut img{width:52px;height:52px}.seg button{height:26px}.app{padding-block:12px}.cvoice{min-height:24px;font-size:17px}}
+
+/* all ten groups of shapes: two rows of eight, fixed height so nothing jumps between groups */
+.cq{font-size:34px!important;max-width:36ch!important}
+.groups{display:grid;justify-items:center}
+.cuts{display:flex!important;flex-wrap:wrap;justify-content:center;align-content:flex-start;max-width:1016px;gap:10px!important;min-height:282px}
+.cuts .cut{width:118px}
+.cut{padding:8px 4px 9px!important}
+.cut img{width:62px!important;height:62px!important}
+.cut b{font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.cut .seg button{width:32px;height:26px}
+@media (max-width:1100px){.cuts{max-width:760px;min-height:420px}}
+@media (max-height:820px){.cuts{min-height:262px}.cut img{width:52px!important;height:52px!important}.cq{font-size:28px!important}}
+
+@media (max-height:760px){.cut img{width:44px!important;height:44px!important}.cuts{min-height:240px}.cq{font-size:26px!important}.comfy .sub{display:none}}
+
+/* the way forward sits with the answers, not at the bottom of the screen */
+.foot{display:none!important}
+.fwd{display:flex;gap:14px;align-items:center;justify-content:center;min-height:44px;transition:opacity .25s}
+.fwd.wait{visibility:hidden;opacity:0}
+.reply.move{display:inline-flex;gap:8px;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent),0 1px 2px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.22)}
+.reply.move::after{content:"→";color:var(--acc-hi);transition:transform .15s}
+.reply.move:hover::after{transform:translateX(3px)}
+.skipon{background:none;border:0;color:var(--soft);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;padding:0 10px;min-height:var(--hit)}
+.skipon:hover{color:var(--fg)}
+.skipon[hidden]{display:none}
+
+@media (max-height:760px){.glyph{width:84px;height:84px}.glyph svg{width:50px;height:50px}.cap{padding:8px 10px}.tile{padding:10px 10px 10px}}
+
+/* works-with-your-shape dot */
+.suit{position:absolute;top:8px;left:8px;width:9px;height:9px;border-radius:50%;background:var(--love);box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 10px color-mix(in srgb,var(--love) 60%,transparent)}
+.cut{position:relative}
+.groups{gap:8px}
+.suitkey{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;color:var(--soft)}
+.suitkey .suit{position:static}
+.suitkey em{font-style:normal;opacity:.7}
+.suitkey[hidden]{display:none}
+
+/* the thinking lines sit centred under the companion's name */
+.looking{text-align:center;justify-items:center;width:min(760px,100%)}
+.looking .ln{display:block;text-align:center;text-wrap:balance}
+.looking .ln i{display:inline-block;margin-right:10px;top:-2px;vertical-align:middle}
+
+/* body figures are tall: give them portrait tiles so the shape reads */
+#shapes .tile img{width:auto;height:156px}
+#builds .tile img{width:auto;height:118px}
+@media (max-height:820px){#shapes .tile img{height:128px}#builds .tile img{height:96px}}
+@media (max-height:760px){#shapes .tile img{height:112px}#builds .tile img{height:84px}}
+
+.leftnote{max-width:560px;margin:0 auto 14px;padding:10px 14px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));color:var(--soft,#ccc);font-size:14px;line-height:1.45}
+.nobody{max-width:520px;margin:18px auto 0;text-align:center;color:var(--mut,#aaa);font-size:15px;line-height:1.5}
+.lookcount{min-height:20px;text-align:center;font-size:13px;letter-spacing:.04em;opacity:.7;margin:-4px 0 6px}
+.againask{position:fixed;left:16px;bottom:14px;z-index:30;width:min(340px,calc(100vw - 32px));display:grid;gap:6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--w-bg0,var(--bg1,#1d2126)) 94%,#fff 6%),var(--w-bg1,var(--bg1,#1d2126)));color:var(--w-on,var(--fg,#f2ede4));box-shadow:0 18px 44px rgba(0,0,0,.45);font-size:14px}
+@media (max-width:700px){.againask{left:12px;right:12px;bottom:12px;width:auto}}
+html[data-ground="light"] .againask{background:#fff;color:var(--w-ink,#1d2126)}html[data-ground="light"] .againask .ano{background:rgba(0,0,0,.07)}html[data-ground="light"] .againask :is(.nwl input,.nwseg button){border-color:rgba(0,0,0,.2)}   /* on the Light background, white like the menu there */   /* across the screen on a phone, like the wardrobe menu */
+.againask p{margin:0;font-weight:500}.againask small{opacity:.75;font-size:12.5px;line-height:1.4}.againask div{display:flex;gap:8px;margin-top:4px}
+.againask div.againrow{flex-wrap:wrap}.againask .ago.warn{background:#E9A3A3;color:#2A1212}.againask .againerr{font-size:12.5px;color:#F2A5A5;min-height:0}.againask .againerr:empty{display:none}
+.againask button[disabled]{opacity:.6}
+.againask button{border:0;border-radius:999px;padding:0 14px;min-height:32px;font-size:13px}.againask .ago{background:var(--w-acc,var(--acc,#d9a47b));color:var(--w-acc-ink,var(--acc-ink,#1f140e))}.againask .ano{background:rgba(255,255,255,.1);color:inherit}
+.openit:not(.ready){pointer-events:none}
+
+/* colours to avoid (v36): optional, a small row under the shades */
+.avoidrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.avoidrow small{flex-basis:100%;text-align:center;color:var(--soft);font-size:12px}
+.avseg{display:inline-flex;padding:3px;border-radius:999px;background:var(--surf-hi)}
+.avseg button,.avall{border:0;background:none;color:var(--soft);font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.avseg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink,#1c1408)}
+/* (v45, Tris) hover only where there is one: a touchscreen keeps a tapped button "hovered", and the cream text vanished into the picked pill */@media (hover:hover){.avall:hover,.avseg button:not([aria-pressed="true"]):hover{color:var(--fg)}}
+.avseg button:focus-visible,.avall:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.chip.avoid{opacity:.45;filter:saturate(.5)}
+.chip.avoid::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;border-radius:2px;background:var(--fg);transform:rotate(-35deg);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.fams button b.av{color:var(--soft);text-decoration:line-through}
+
+/* phones */
+@media (max-width:600px){
+  .app{padding-bottom:72px!important}
+  .room blockquote{font-size:28px}
+  .chips{flex-wrap:wrap;max-width:330px;gap:10px}
+  .chip{width:58px;height:58px;border-radius:18px 18px 5px 18px}
+  .scale{width:min(330px,90vw)}
+  .past{max-width:92vw}
+  .opts{flex-direction:column;gap:10px}
+  .lookcount{margin-top:0}
+}
+
+/* everyone who can speak, side by side, each in their own colour; whoever's speaking stands out */
+.face.c3{background:radial-gradient(70% 70% at 40% 30%,#D2A9B4,#B48A96)}
+.whos{gap:14px;flex-wrap:wrap}
+.wh{display:inline-flex;gap:8px;align-items:center;opacity:.5;transition:opacity .25s}
+.wh.on{opacity:1;color:var(--fg)}
+.wh.ry i,.who i.ry{background:linear-gradient(180deg,#9DB8A2,#74947C);color:#10160F}
+.wh.la i,.who i.la{background:linear-gradient(180deg,#A9B7C9,#8497B0);color:#0E1219}
+.wh.c3 i,.who i.c3{background:linear-gradient(180deg,#D2A9B4,#B48A96);color:#170D10}
+.wh:not(.on) i{box-shadow:none}
+.cvoice.t-ry{color:#B9D3B9}
+.cvoice.t-la{color:#BFCBE0}
+.cvoice.t-c3{color:#E5BFC9}
+.cvoice b{font-family:var(--f-ui,inherit);font-style:normal;font-weight:600;font-size:13px;letter-spacing:.02em;opacity:.85}
+.cvoice.chime{font-size:16.5px;min-height:0;margin-top:-6px}
+/* the two ways a companion's own wardrobe can go */
+.modes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;transition:opacity .25s}
+.modes.wait{display:none}
+.mode{border:0;border-radius:18px;padding:10px 16px;max-width:280px;text-align:left;display:grid;gap:3px;color:var(--fg);
+  background:linear-gradient(180deg,var(--surf-hi),var(--surf));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3)}
+.mode b{font-weight:600;font-size:14px}
+.mode small{font-size:12.5px;color:var(--soft);line-height:1.35}
+.mode.on{box-shadow:inset 0 0 0 1.5px var(--acc-hi),0 0 18px color-mix(in srgb,var(--acc) 30%,transparent)}
+/* their own answers, as they give them */
+.ownlines{display:grid;gap:6px;min-height:30px}
+.ownlines .cvoice{min-height:0;margin:0;animation:enter .35s ease both}
+.ownlines .now{display:flex;gap:5px}
+.ownlines .now i{width:6px;height:6px;border-radius:50%;background:var(--soft);animation:blink 1.2s infinite both}
+.ownlines .now i:nth-child(2){animation-delay:.2s}.ownlines .now i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.ownsum{display:grid;gap:6px;font-size:14px;max-width:560px}
+.ownsum div{display:grid;grid-template-columns:84px 1fr;gap:10px}
+.ownsum b{color:var(--soft);font-weight:500}
+.ownsum .sw{display:inline-flex;flex-wrap:wrap;gap:4px}
+.ownsum .owncaps{align-items:start;margin-top:6px}.ownsum .owncaps .caps{justify-content:flex-start;gap:8px}.ownsum .owncaps .cap{min-width:96px;padding:8px 10px}
+.ownsum .sw i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+
+/* v31: who said each line, when more than one companion is choosing; and Stop, during the first fill */
+.ln .spk{font-style:normal;font-weight:600;font-size:.78em;letter-spacing:.03em;margin-right:8px;opacity:.95}
+.ln .spk.t-ry{color:#B9D3B9}.ln .spk.t-la{color:#BFCBE0}.ln .spk.t-c3{color:#E5BFC9}
+.pstop{background:none;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:999px;color:inherit;padding:6px 16px;font-size:13px;opacity:.85;margin:4px auto}
+.pstop[disabled]{opacity:.5}
+/* v39: a new wardrobe's name and how its questions start; the bar shown while they're open */
+.againask .nwl{display:grid;gap:4px;font-size:12.5px;opacity:.9}.againask .nwl input{border:1px solid rgba(255,255,255,.3);border-radius:8px;min-height:36px;padding:7px 9px;font:inherit;font-size:14px;background:transparent;color:inherit}
+.againask .nwseg{display:flex;gap:6px;flex-wrap:wrap}.againask .nwseg button{border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;padding:0 14px}.againask .nwseg button[aria-pressed="true"]{background:var(--w-acc,var(--acc,#d9a47b));color:var(--w-acc-ink,var(--acc-ink,#1f140e));border-color:transparent}
+.newbar{position:fixed;top:12px;right:16px;z-index:12;display:flex;gap:10px;align-items:center;padding:6px 8px 6px 14px;border-radius:999px;background:#2a2f36;color:#f2ede4;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:12.5px;max-width:calc(100% - 32px)}.newbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.newbar button{flex:none;border:0;border-radius:999px;padding:5px 12px;background:rgba(242,237,228,.14);color:inherit;font-size:12.5px}/* (v45, Tris) a solid backing: it was nearly clear, and the cards slid under its words */
+
+/* (v40) the painter pick on the "Let them do it" screen */
+.ownsum .pnt{max-width:100%;min-width:0}.ownsum .pnt select{font:inherit;color:inherit;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:32px;padding:3px 26px 3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background-color:rgba(255,255,255,.08)}.ownsum .pnt select option{color:#1D2126;background:#fff}
+#retryfirst{margin:8px 0 0 10px;background:transparent;color:inherit;border:1px solid currentColor;opacity:.85}
+/* (v45, Tris) a new wardrobe is for the one whose menu it came from: the others are dimmed and can't be picked, and a line says why */
+#people .tile[disabled]{opacity:.35;filter:saturate(.35);cursor:default;transform:none;box-shadow:none}
+.lockwhy{text-align:center;color:var(--soft);font-size:13px;margin:-6px auto 0;max-width:42ch}.lockwhy:empty{display:none}
+/* (v45, Tris) a follow-up that isn't showing yet ("And how full?" before a shape is picked) takes no room: it kept its 188px, an empty band above "Show the other set" */
+.followup.wait{min-height:0;height:0;overflow:hidden}
+#fu.wait+.fwd.wait{display:none}/* and on the shape step, "Move to colours" takes no room until there's a shape to move on from */
+/* (v45, Tris: the background shifted, then settled, as the address bar slid away) the room's glow is a fixed layer sized once to the large
+   viewport (lvh), not a fixed background sized to whatever the window is this moment */
+body{background:var(--bg1)}
+body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(75% 65% at 50% 38%,var(--bg0) 0%,var(--bg1) 55%,var(--bg2) 100%)}
+#ward{overscroll-behavior:contain}
+/* (v45, Wren: the initials very faint on their circles) the tile's own rule for its words (.tile span: soft, small) was reaching the face, which
+   is a span too: the initials keep the face's dark ink and size, picked or not (a host's colour keeps its own ink) */
+.tile .face,.tile.on .face{color:var(--acc-ink);font-size:44px}
+.tile .face.tc,.tile.on .face.tc{color:var(--tone-ink)}
+/* (v46) "Real men wear ruffles": a man's set starts with neutral style drawings; this switch, shown only there, brings back the ones behind it */
+.ruff{display:inline-flex;gap:12px;align-items:center;text-align:left;max-width:min(470px,100%);padding:8px 16px 8px 12px;border-radius:16px;background:var(--surf);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);cursor:pointer}
+.ruff[hidden]{display:none}
+.ruff .tog{flex:none}
+.rufft{display:grid;gap:1px;min-width:0}
+.rufft b{font-weight:600;font-size:14px}
+.rufft em{font-family:var(--f-voice);font-style:italic;font-size:14.5px;line-height:1.3;color:var(--soft)}
+/* (v46) a lifted button keeps its footing: on hover .next and .reply rise 2px, and a pointer resting on their bottom edge (where the last
+   tap left it, as the next screen's button lands under it) fell off, dropped the hover, came back down under it, and so on every frame, so
+   the button never sat still. A strip below, the height of the lift, keeps the pointer on it while it's up. */
+.next,.reply{position:relative}
+.next::before,.reply::before{content:"";position:absolute;left:0;right:0;top:100%;height:4px}
+.next:not(:hover)::before,.reply:not(:hover)::before{display:none}
+/* (v47) each screen slides in from 36px to the right (.room.enter). On a phone that slide pushed the page 12px wider for a moment, and the
+   browser kept the wider page: a sideways wobble at 360 and 412 until the next screen. The questions' frame now clips it sideways (clip,
+   not hidden, so nothing becomes a scroller and nothing sticky changes). */
+.app{overflow-x:clip}
+/* (phone layout, section 1) The steps that opt in (BARS in questions.js: who and shape, for now) set html[data-qbars]. On a phone
+   (max-width 600px, the questions' phone width since v45) they get a compact top bar (the step in words, and the demo's Skip menu as a
+   small button), one bottom bar in thumb reach (Back, and the way forward), the people as a full-width list and the shapes in one row.
+   Nothing here applies wider than 600px, so a computer or a tablet sees the questions exactly as before. */
+.qstep,.qskip,.qbar{display:none}
+@media (max-width:600px){
+  html[data-qbars] .app{display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:8px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+  /* the top bar: "Step 1 of 5 · Who" in place of the dots, and Skip to */
+  html[data-qbars] .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+  html[data-qbars] .bar .prog{display:none}
+  html[data-qbars] .qstep{display:block;font-size:13px;letter-spacing:.03em;color:var(--soft);white-space:nowrap}
+  html[data-qbars] .qstep b{font-weight:600;color:var(--fg)}
+  html[data-qbars] .qskip{display:inline-flex;align-items:center;gap:9px;min-height:34px;padding:0 14px 0 16px;margin-left:auto;border:0;border-radius:999px;font-size:13.5px;color:var(--fg);background:var(--surf-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.3)}
+  html[data-qbars] .qskip::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}
+  html[data-qbars] .qskip[hidden]{display:none}
+  /* the phone's own select stays in the page, out of sight, holding the choices (as the v49 pickers do) */
+  html[data-qbars] .skip{left:0;bottom:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+  html[data-qbars] .newbar{position:static;align-self:center;margin:4px 0 0;max-width:100%}
+  /* the room reads from the top, not floated in the middle */
+  html[data-qbars] .room{align-content:start;gap:14px;margin-top:4px}
+  html[data-qbars] .room .past{min-height:0}
+  html[data-qbars] .room .past:empty{display:none}
+  html[data-qbars] .room blockquote{font-size:26px}
+  /* who's speaking (the companions, the speaker lit): kept, smaller */
+  html[data-qbars] .whos{gap:6px 14px;font-size:12.5px;justify-content:center}
+  html[data-qbars] .whos i{width:26px;height:26px;font-size:10.5px;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+  html[data-qbars] .whos .wh:not(.on) i{box-shadow:none}
+  html[data-qbars] #fwdrow:empty{display:none}
+  /* the people: one full-width row each, a small face, the name and how they're called, a ring that fills with a tick when picked */
+  html[data-qbars] :is(#people,#ways){display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+  html[data-qbars] :is(#people,#ways) .tile{width:100%;min-height:64px;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:0;justify-items:start;align-items:center;align-content:center;text-align:left;padding:10px 54px 10px 12px;border-radius:16px}
+  html[data-qbars] :is(#people,#ways) .tile:hover{transform:none}
+  html[data-qbars] :is(#people,#ways) .tile :is(.face,.glyph){grid-column:1;grid-row:1/3;width:44px;height:44px;font-size:19px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -5px 9px rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.3)}
+  html[data-qbars] :is(#people,#ways) .tile>span:not(.face,.glyph){grid-column:2;align-self:end;font-size:16px;line-height:1.25;color:var(--fg);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html[data-qbars] :is(#people,#ways) .tile small{grid-column:2;align-self:start;margin:1px 0 0;font-size:13px;max-width:100%}
+  html[data-qbars] :is(#people,#ways) .tile::after{content:"";position:absolute;top:50%;right:16px;width:22px;height:22px;margin-top:-11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--soft) 55%,transparent)}
+  html[data-qbars] :is(#people,#ways) .tile.on::after{top:50%;right:16px;width:22px;height:22px;margin-top:-11px;background-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  html[data-qbars] :is(#people,#ways) .tile[disabled]::after{display:none}
+  html[data-qbars] .lockwhy{margin:0 auto}
+  html[data-qbars] .modes{flex-direction:column;flex-wrap:nowrap;width:100%;gap:8px}
+  html[data-qbars] .mode{max-width:none;width:100%;min-height:0;padding:10px 14px}
+  /* the shapes: all five in one row, the figure filling its tile; how full: three in a row */
+  html[data-qbars] #shapes,html[data-qbars] #builds{display:grid;gap:6px;width:100%}
+  html[data-qbars] #shapes{grid-template-columns:repeat(5,minmax(0,1fr))}
+  html[data-qbars] #builds{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  html[data-qbars] #shapes .tile,html[data-qbars] #builds .tile{width:auto;min-width:0;padding:8px 2px 9px;gap:5px;border-radius:14px}
+  html[data-qbars] #shapes .tile:hover,html[data-qbars] #builds .tile:hover{transform:none}
+  html[data-qbars] #shapes .tile img{width:100%;height:min(132px,33vw);object-fit:cover}
+  html[data-qbars] #builds .tile img{width:100%;height:min(124px,31vw);object-fit:contain}
+  html[data-qbars] #shapes .tile span,html[data-qbars] #builds .tile span{font-size:12px;line-height:1.2;max-width:100%;overflow-wrap:break-word;hyphens:auto}
+  html[data-qbars] #shapes .tile.on::after,html[data-qbars] #builds .tile.on::after{top:5px;right:5px;width:16px;height:16px;background-size:10px}
+  html[data-qbars] .followup{min-height:0;gap:8px;width:100%}
+  html[data-qbars] .followup .sub{font-size:19px}
+  html[data-qbars] .otherset{min-height:0}
+  /* one bar at the bottom, in thumb reach: Back, and the way forward. Nothing else floats; the page's padding clears it. */
+  html[data-qbars] .qbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;gap:10px;align-items:center;
+    padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+    background:color-mix(in srgb,var(--bg2) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 var(--line),0 -10px 26px rgba(0,0,0,.28)}
+  html[data-qbars] .qbar .back{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 18px 0 14px;border:0;border-radius:999px;font-size:15px;color:var(--fg);background:var(--surf-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.3)}
+  html[data-qbars] .qbar .back[disabled]{display:none}
+  html[data-qbars] .qbar .reply.move{flex:1;min-width:0;justify-content:center;min-height:48px;border-radius:999px;font-size:15px;font-weight:500;color:var(--fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1.5px var(--acc),0 1px 2px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.22)}
+  html[data-qbars] .qbar .reply.move:hover{transform:none}
+  html[data-qbars] .qbar .reply.move[disabled]{cursor:default;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line);background:var(--surf)}
+  html[data-qbars] .qbar .reply.move[disabled]::after{color:var(--soft)}
+}
+/* (phone layout, section 2) the rest of the questions: colours, styles and comfort, fetching, and a companion's own answers. The same bars
+   (BARS in questions.js); everything here is under the phone query and html[data-qbars], so nothing changes on a wider window. */
+@media (max-width:600px){
+  html[data-qbars] #ways .tile .glyph{box-shadow:none;background:var(--surf);border-radius:50%}
+  html[data-qbars] #ways .tile .glyph svg{width:28px;height:28px}
+  /* the families and the style groups: one row of pills that scrolls sideways (the one she's on brought into view), fading at the
+     window's edges. It keeps every group's count in sight and moves in one tap; a "Group ⌄" menu would hide both. */
+  html[data-qbars] :is(#fams,#cgroups){display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;max-width:none;width:calc(100% + 32px);margin:0 -16px;padding:4px 16px;
+    overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;position:relative;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+  html[data-qbars] :is(#fams,#cgroups)::-webkit-scrollbar{display:none}
+  html[data-qbars] :is(#fams,#cgroups) button{flex:none;scroll-snap-align:center;min-height:34px;padding:0 14px;font-size:14px;white-space:nowrap;background:var(--surf);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  html[data-qbars] :is(#fams,#cgroups) button.on{background:var(--surf-hi);box-shadow:inset 0 0 0 1.5px var(--acc),inset 0 1px 0 rgba(255,255,255,.08)}
+  html[data-qbars] :is(#fams,#cgroups) button b{font-size:11.5px}
+  /* colours: the seven shades in one row across the width; wear / avoid as one clear two-way switch */
+  html[data-qbars] .chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,calc((100vw - 340px) / 12),8px);width:100%;max-width:none;padding-top:8px}
+  html[data-qbars] .chip{width:100%;height:auto;aspect-ratio:1;min-width:0;border-radius:14px 14px 4px 14px}
+  html[data-qbars] .chip.on{transform:translateY(-6px);box-shadow:0 0 0 2px var(--bg1),0 0 0 4px var(--fg),inset 0 1px 0 rgba(255,255,255,.35),0 12px 20px rgba(0,0,0,.35)}
+  html[data-qbars] .chip::before{inset:3px 6px auto}
+  html[data-qbars] .scale{width:100%;margin-top:-4px}
+  html[data-qbars] .avoidrow{display:grid;grid-template-columns:1fr;gap:6px;width:100%;margin-top:0}
+  html[data-qbars] .avseg{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:3px}
+  html[data-qbars] .avseg button{min-height:36px;font-size:14px}
+  html[data-qbars] .avall{min-height:0;justify-self:center;text-decoration:underline;text-underline-offset:3px}
+  html[data-qbars] .avoidrow small{margin-top:-6px}
+  html[data-qbars] .skipon{min-height:0;font-size:14px}
+  /* styles: the groups stay in reach at the top while the tiles scroll under them */
+  html[data-qbars] .room .cq{font-size:22px!important;max-width:none!important}
+  html[data-qbars] .groups{position:sticky;top:0;z-index:4;width:calc(100% + 32px);margin:0 -16px;padding:6px 0 6px;gap:4px;
+    background:color-mix(in srgb,var(--bg1) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line),0 10px 20px rgba(0,0,0,.18)}
+  html[data-qbars] .groups #cgroups{width:100%;margin:0}
+  html[data-qbars] .suitkey{font-size:12px;padding:0 16px}
+  html[data-qbars] .ruff{width:100%;max-width:none;padding:8px 12px;gap:10px;min-height:0}
+  html[data-qbars] .rufft b{font-size:13.5px}
+  html[data-qbars] .rufft em{font-size:13px;line-height:1.25}
+  /* the tiles: a tidy two-column grid, love / sometimes / never across each tile at the size they were */
+  html[data-qbars] .cuts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;width:100%;max-width:none;min-height:0}
+  html[data-qbars] .cuts .cut{width:auto;min-width:0;padding:8px 6px 6px!important;gap:4px;border-radius:16px}
+  html[data-qbars] .cut img{width:60px!important;height:60px!important}
+  html[data-qbars] .cut b{font-size:13px!important;max-width:100%}
+  html[data-qbars] .cut .seg{width:100%}
+  html[data-qbars] .cut .seg button{flex:1;width:auto;height:30px;font-size:14px}
+  /* comfort: two to a row; with an odd count, the longest goes across, so none is left on its own */
+  html[data-qbars] .comfy{width:100%}
+  html[data-qbars] .cchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+  html[data-qbars] .cchip{min-height:34px;font-size:14px;padding:6px 10px;line-height:1.2}
+  html[data-qbars] .cchip.wide{grid-column:1/-1}
+  html[data-qbars] .cchip:hover{transform:none}
+  /* fetching: how many as compact rows (the name left, − n + right) */
+  html[data-qbars] .caps{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%}
+  html[data-qbars] .cap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:56px;padding:5px 6px 5px 16px;border-radius:16px}
+  html[data-qbars] .cap b{font-size:15px;color:var(--fg);text-align:left}
+  html[data-qbars] .cap .st{flex:none}
+  html[data-qbars] .cap .st button{width:34px;height:34px;font-size:16px}
+  html[data-qbars] .cap .st span{min-width:2.4ch}
+  html[data-qbars] .opts{width:100%;align-items:stretch;gap:10px}
+  html[data-qbars] .opts>label{justify-content:space-between;min-height:36px}
+  html[data-qbars] .where{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%}
+  html[data-qbars] .where label{display:flex;gap:12px;align-items:center;min-height:48px;padding:0 14px;border-radius:14px;background:var(--surf);color:var(--fg);font-size:15px;text-align:left}
+  html[data-qbars] .placeline{text-align:center}
+  html[data-qbars] .placeask{width:100%}
+  html[data-qbars] .placeask input{width:100%;min-height:40px;font-size:16px}
+  html[data-qbars] .whimsy{display:grid;grid-template-columns:minmax(0,1fr);width:100%;border-radius:22px}
+  html[data-qbars] .wsw{min-height:36px;font-size:14px;border-radius:19px}
+  /* a companion's own answers: the summary reads down the page; how far and how many take the whole width */
+  html[data-qbars] .ownsum{width:100%;text-align:left}
+  html[data-qbars] .ownsum div{grid-template-columns:76px minmax(0,1fr)}
+  html[data-qbars] .ownsum div:has(.whimsy),html[data-qbars] .ownsum .owncaps,html[data-qbars] .ownsum div:has(.pnt){grid-template-columns:minmax(0,1fr);gap:6px}
+  html[data-qbars] .ownsum .owncaps .caps{display:grid}
+  html[data-qbars] .ownsum .owncaps .cap{min-width:0;padding:5px 6px 5px 16px}
+  /* the painter: Folded's own button on a phone; the select stays, hidden, holding the value */
+  html[data-qbars] select[data-qp]{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+  html[data-qbars] .qpbtn{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:34px;padding:0 14px;border:0;border-radius:999px;font-size:14px;color:var(--fg);background:var(--surf-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.3);text-align:left}
+  html[data-qbars] .qpbtn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  html[data-qbars] .qpbtn::after{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}
+  html[data-qbars] .opts>label .qpbtn{flex:0 1 auto}
+  html[data-qbars] .ownsum .pnt{display:block}
+  html[data-qbars] .ownsum .pnt .qpbtn{width:100%}
+}
+.qpbtn{display:none}
+.qpop.pick [role="option"]{padding-left:32px;position:relative}
+.qpop [role="option"][aria-selected="true"]{font-weight:600}
+.qpop [role="option"][aria-selected="true"]::before{content:"";position:absolute;left:13px;top:50%;width:5px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translate(0,-65%) rotate(45deg)}
+/* the Skip menu's list (opened from the phone's top bar): the v49 pop-over, on the questions' room ground */
+.qpop{position:fixed;z-index:40;min-width:220px;max-width:calc(100vw - 32px);max-height:min(60vh,420px);overflow:auto;display:grid;gap:2px;padding:6px;border-radius:16px;text-align:left;font-size:14.5px;line-height:1.35;color:var(--fg);overscroll-behavior:contain;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg0) 88%,#fff 6%),var(--bg1));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.5)}
+.qpop [role="option"]{display:flex;align-items:center;min-height:38px;padding:8px 12px;border-radius:10px;cursor:pointer}
+.qpop [role="option"]:hover,.qpop [role="option"]:focus{background:var(--surf-hi);outline:none}
+.qpop [role="option"]:focus-visible{outline:2px solid var(--acc-hi);outline-offset:-2px}
+/* (mobile 1: the questions and his lines a size down, phone and desktop alike) about four-fifths of what they were */
+.room blockquote{font-size:32px}
+.cvoice{font-size:16px}
+.looking .ln{font-size:18px}
+@media (max-height:820px){.room blockquote{font-size:27px}}
+@media (max-height:760px){.room blockquote{font-size:24px}.cvoice{font-size:15px}}
+@media (max-width:600px){.room blockquote{font-size:23px}html[data-qbars] .room blockquote{font-size:22px}.cvoice{font-size:15px}.looking .ln{font-size:16.5px}}
+.cvoice.chime{font-size:15px}
+/* (mobile 2) the colour families wrap again so all ten are seen at once; only the style groups scroll sideways */
+@media (max-width:600px){
+  html[data-qbars] #fams{flex-wrap:wrap;justify-content:center;overflow:visible;width:100%;margin:0;padding:4px 0;-webkit-mask-image:none;mask-image:none;gap:6px}
+  html[data-qbars] #fams button{min-height:34px;padding:0 12px;font-size:13.5px}
+}
+
+/* (v52) the quiet dot shown while the host's people() and load() are still answering */
+.app.loading .foot{visibility:hidden}
+.loaddot{width:10px;height:10px;border-radius:50%;background:var(--soft);opacity:.5;animation:loaddot 1.2s ease-in-out infinite alternate}
+@keyframes loaddot{from{opacity:.15}to{opacity:.6}}
+
+/* v53: a person's own photo where their initials would be (host.md, photo): round, cropped to fill, over the initials, which hide once it has loaded
+   (class hasph, set by the page) and come back if it fails (the image is taken away). Display only. */
+.face,.who i,.wh i{position:relative}
+img.ph,.tile .face img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:var(--bg1,#1C1E28)}
+.face.hasph,.who i.hasph,.wh i.hasph{color:transparent!important}
+.tile .face.hasph,.tile.on .face.hasph{color:transparent}
+/* (v54) a quiet scrollbar for the wardrobe on a desktop: thin and see-through, never the system's bright one (a phone's own stays as it is) */
+#ward{scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.32) transparent}
+#ward::-webkit-scrollbar{width:8px}#ward::-webkit-scrollbar-track{background:transparent}#ward::-webkit-scrollbar-thumb{background:rgba(127,127,127,.32);border-radius:8px}
