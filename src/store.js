@@ -2,7 +2,7 @@
  *
  *   { version: 2, started, last, place?, people: { [personId]: {
  *       decides, current, profile?, caps?, way?, where?,
- *       wardrobes: [ { id, name, trend, sections: [{ name, custom, own?, level?, needs?, extras?, extrasStyles?, extrasMore? }], pieces, outfits } ] } } }
+ *       wardrobes: [ { id, name, trend, with?, sections: [{ name, custom, own?, level?, needs?, extras?, extrasStyles?, extrasMore? }], pieces, outfits } ] } } }
  *
  * started: the questions have been done once, so Folded opens straight into the wardrobe from now on.
  * last:    whose wardrobe was open last. current: which of that person's wardrobes is open.
@@ -447,6 +447,8 @@
    *  entries here with `ready: true`, and the wardrobe menu then offers each as a button that opens the same new-wardrobe flow with
    *  that `trend` (askNewWardrobe({ trend })). Nothing else needs to change: a wardrobe already carries its `trend`. */
   const TRENDS = [{ key: 'everyday', label: 'Everyday', ready: true }]
+  /** (v59) who was with her when a wardrobe of hers was made: companion ids, kept for its "Asking:" and its fetches */
+  const withOf = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && x && x.length <= 80))].slice(0, 12) : [])
   const blankWardrobe = (name = 'Everyday', trend = 'everyday') => ({ id: newId(), name, trend, sections: [{ name: 'Casual', custom: false }], pieces: [], outfits: [] })
 
   /** Where found pieces may come from, in order, with what each means. */
@@ -478,7 +480,7 @@
       if (!p) continue
       let wardrobes
       if (Array.isArray(p.wardrobes) && p.wardrobes.length) {
-        wardrobes = p.wardrobes.map((w) => migrateExtras({ id: w.id || newId(), name: w.name || 'Everyday', trend: w.trend || 'everyday', look: w.look && typeof w.look === 'object' ? w.look : null, ...(unpaintedOf(w.unpainted).length ? { unpainted: unpaintedOf(w.unpainted) } : {}), ...(painterOf(w.painter) ? { painter: painterOf(w.painter) } : {}), ...(answersCleanOf(w.answers) ? { answers: answersCleanOf(w.answers) } : {}), sections: w.sections && w.sections.length ? w.sections : [{ name: 'Casual', custom: false }], pieces: w.pieces || [], outfits: (w.outfits || []).map(outfitOf), whimsy: whimsyOf(w.whimsy) }))
+        wardrobes = p.wardrobes.map((w) => migrateExtras({ id: w.id || newId(), name: w.name || 'Everyday', trend: w.trend || 'everyday', look: w.look && typeof w.look === 'object' ? w.look : null, ...(unpaintedOf(w.unpainted).length ? { unpainted: unpaintedOf(w.unpainted) } : {}), ...(painterOf(w.painter) ? { painter: painterOf(w.painter) } : {}), ...(withOf(w.with).length ? { with: withOf(w.with) } : {}), ...(answersCleanOf(w.answers) ? { answers: answersCleanOf(w.answers) } : {}), sections: w.sections && w.sections.length ? w.sections : [{ name: 'Casual', custom: false }], pieces: w.pieces || [], outfits: (w.outfits || []).map(outfitOf), whimsy: whimsyOf(w.whimsy) }))
       } else {
         wardrobes = [migrateExtras({ id: 'w-everyday', name: 'Everyday', trend: 'everyday', sections: p.sections && p.sections.length ? p.sections : [{ name: 'Casual', custom: false }], pieces: p.pieces || [], outfits: (p.outfits || []).map(outfitOf), whimsy: 'plain' })]
       }
@@ -603,5 +605,5 @@
     return g
   }
 
-  window.FoldedStore = { guard, companionsOf, photoOf, briefOf, SWITCH_STYLES, mensSet, styleGroups, styleWords, styleNamesOf, toneFrom, shadesOf, shadeName, namesOf, NEUTRAL_FAMILY, ownOf, profileFor, PALETTE, STYLE_GROUPS, COMFORT, seven, MAIN, EXTRAS, MAIN_KEYS, EXTRA_KEYS, KIND_KEYS, isExtra, extraOf, kindLabel, kindOf, DEFAULTS, inOutfit, capsOf, extrasOf, EXTRA_STYLE_KIND, splitStyles, stylesFor, metaOf, homeOf, migrateExtras, LEVEL_KEYS, NEED_KEYS, WHIMSY, whimsyOf, tagOf, whimsyFor, STACK_ORDER, outfitOf, normalize, blankWardrobe, answersOf, answersCleanOf, painterOf, painterFor, unpaintedItem, unpaintedOf, TRENDS, personEntry, currentWardrobe, nextPieceId, WHERE, whereOf, placeOf, finds, follow, fetchId }
+  window.FoldedStore = { guard, withOf, companionsOf, photoOf, briefOf, SWITCH_STYLES, mensSet, styleGroups, styleWords, styleNamesOf, toneFrom, shadesOf, shadeName, namesOf, NEUTRAL_FAMILY, ownOf, profileFor, PALETTE, STYLE_GROUPS, COMFORT, seven, MAIN, EXTRAS, MAIN_KEYS, EXTRA_KEYS, KIND_KEYS, isExtra, extraOf, kindLabel, kindOf, DEFAULTS, inOutfit, capsOf, extrasOf, EXTRA_STYLE_KIND, splitStyles, stylesFor, metaOf, homeOf, migrateExtras, LEVEL_KEYS, NEED_KEYS, WHIMSY, whimsyOf, tagOf, whimsyFor, STACK_ORDER, outfitOf, normalize, blankWardrobe, answersOf, answersCleanOf, painterOf, painterFor, unpaintedItem, unpaintedOf, TRENDS, personEntry, currentWardrobe, nextPieceId, WHERE, whereOf, placeOf, finds, follow, fetchId }
 })()

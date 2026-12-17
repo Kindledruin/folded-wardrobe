@@ -52,7 +52,7 @@ js=js[:a]+'''function openWardrobe(){
 }
 /* starting the questions again is always a choice, and never empties a wardrobe */
 /* three ways (v39): keep this wardrobe (new pieces join it), start this one fresh (confirmed once), or make a new wardrobe beside it */
-const blankS=()=>({step:0,who:null,mode:null,modeSet:false,own:null,set:null,shape:null,build:null,fam:0,shades:{},avoid:{},avmode:false,cuts:{},cutg:0,allStyles:null,comfort:{},way:null,newWard:null,restart:null});
+const blankS=()=>({step:0,with:null,who:null,mode:null,modeSet:false,own:null,set:null,shape:null,build:null,fam:0,shades:{},avoid:{},avmode:false,cuts:{},cutg:0,allStyles:null,comfort:{},way:null,newWard:null,restart:null});
 /* the little bar shown while a new wardrobe's questions are open: what it's called, and the way back out (nothing exists until the first fill starts) */
 function newBar(){let b=$('newbar');const on=(!!S.newWard||!!S.restart)&&STEPS[S.step]!=='think';
   if(!on){if(b)b.remove();return}

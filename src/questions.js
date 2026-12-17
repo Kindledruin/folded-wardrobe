@@ -36,8 +36,16 @@ const away=()=>!!(S.who&&GONE[S.who]&&!HP.some(x=>x.id===S.who));
 /* (v52) her companions: `companions: [id, ...]` on the person, or the old single `companion`. Whoever speaks for her wardrobe: the one she addressed
    (ADDR, set when she picks a companion's tile), else the first of her list. */
 let ADDR=null;
+/* (v59) with several of hers, the line of names at the top says who's with her: she ticks any of them, one, two or all
+   (never none). Whoever's ticked take turns asking her questions, share her first pieces, and are kept on the wardrobe
+   (its `with`), so its "Asking:" and its fetches are theirs. Not on a new wardrobe's questions, nor a companion's own. */
+const pickable=()=>HERS().length>1&&!(S.who&&isComp(S.who))&&!S.newWard;
 const HERS=()=>{const me=HP.find(x=>x.kind==='person');return me?FoldedStore.companionsOf(me,HP):[]};
-const SPK=()=>{const l=HERS(),id=l.includes(ADDR)?ADDR:l[0];return (id&&HP.find(x=>x.id===id))||HP.find(x=>x.kind==='companion')||{id:'',name:'',initials:''}};
+/* who's with her: what she ticked here, else what her open wardrobe kept, else all of hers; always in her list's order */
+function savedWith(){try{const me=(S.who&&HP.find(x=>x.id===S.who&&x.kind==='person'))||HP.find(x=>x.kind==='person');if(!me||!SAVED)return null;const w=FoldedStore.currentWardrobe(FoldedStore.personEntry(FoldedStore.normalize(SAVED),me));return Array.isArray(w&&w.with)?w.with:null}catch(e){return null}}
+const WITH=()=>{const l=HERS();if(!pickable())return l;if(!S.with)S.with=savedWith()||[];const w=l.filter(x=>(S.with||[]).includes(x));return w.length?w:l};
+/* who speaks now: with several ticked, they take turns, one question each; else the one she addressed, else the first of hers */
+const SPK=()=>{const l=HERS();let id;if(pickable()){const w=WITH();id=w[(S.step||0)%w.length]}else id=l.includes(window.FOLDED_ASK)?window.FOLDED_ASK:l.includes(ADDR)?ADDR:l[0];return (id&&HP.find(x=>x.id===id))||HP.find(x=>x.kind==='companion')||{id:'',name:'',initials:''}};
 const nick=id=>{const x=P(id);return x.short||x.name};
 /* Everyone who can speak here: the companions, side by side, each in their own colour. Whoever's wardrobe it is
    speaks for it when it's a companion's own; for the person's, their companion does. */
@@ -57,7 +65,7 @@ const SPEAKER=()=>S.who&&isComp(S.who)?P(S.who):SPK();
 /* who we're dressing, from the speaker's side: you, me, or them by name */
 const role=()=>!S.who?'you':S.who===SPEAKER().id?'me':P(S.who).kind==='person'?'you':'them';
 /* the person tiles' rows: id, initials, tone, how they're called, name */
-const peopleRows=()=>{const me=SPK().id;return HP.map(x=>[x.id,x.initials||x.name[0],toneClass(x.id),x.kind==='person'?'you':x.id===me?'me':(x.short||x.name),x.name,toneStyle(x.id),phImg(x)])};
+const peopleRows=()=>{const me=SPK().id;return HP.map(x=>[x.id,x.initials||x.name[0],toneClass(x.id),x.kind==='person'?'you':x.id===me?'me':(x.short&&x.short!==x.name?x.short:''),x.name,toneStyle(x.id),phImg(x)])};
 /* (v53) a person's own photo, where their initials would be: a round crop over them, shown only once it has loaded (class hasph on its holder
    hides the initials), and taken away again if it fails, so the initials and colour are all that's left. Display only: it is never sent anywhere. */
 const phImg=x=>{const u=FoldedStore.photoOf(x);return u?`<img class="ph" data-ph src="${esc(u)}" alt="" draggable="false" referrerpolicy="no-referrer">`:''};
@@ -94,7 +102,7 @@ const hex2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const shadesOf=FoldedStore.shadesOf;
 /* 'own': a companion answering their own questions (when she chooses to let them); skipped otherwise */
 const STEPS=['who','own','shape','colours','cuts','fetch','think'];
-const S={step:0,who:null,mode:null,own:null,set:null,shape:null,build:null,fam:0,shades:{},avoid:{},avmode:false,cuts:{},cutg:0,allStyles:null,comfort:{},way:null,where:FoldedStore.whereOf(),country:'',whimsy:null,tool:'',caps:FoldedStore.capsOf()};
+const S={step:0,with:null,who:null,mode:null,own:null,set:null,shape:null,build:null,fam:0,shades:{},avoid:{},avmode:false,cuts:{},cutg:0,allStyles:null,comfort:{},way:null,where:FoldedStore.whereOf(),country:'',whimsy:null,tool:'',caps:FoldedStore.capsOf()};
 const room=document.getElementById('room'),$=id=>document.getElementById(id);
 const setOf=()=>S.set||P(S.who).figures||'f';
 const SH=()=>setOf()==='f'?SHF:SHM;
@@ -117,8 +125,26 @@ const ICON={make:'<svg viewBox="0 0 64 64"><path d="M14 50l4-14 26-26 10 10-26 2
 function past(q,id='pa'){return `<div class="past"><div class="pq">${q}</div><div class="pa" id="${id}"></div></div>`}
 /* the header: every companion here, side by side in their own colours; whoever's speaking now stands out */
 const RY=()=>{const cs=COMPS(),sp=SPEAKER();if(!cs.length)return sp.id?`<div class="who"><i>${esc(sp.initials||sp.name.slice(0,2))}${phImg(sp)}</i>${esc(sp.name)}</div>`:'<div class="who"></div>';
+  /* (v59) hers, with several of them: the names are toggles (who's with her), each a button that says whether they are */
+  if(pickable()){const l=HERS(),w=WITH();return `<div class="who whos pick" id="whos" role="group" aria-label="Who's with you">${cs.filter(c=>l.includes(c.id)).map(c=>{const on=w.includes(c.id),n=c.short||c.name;return `<button type="button" aria-pressed="${on}"${on&&w.length===1?' aria-disabled="true"':''} title="${esc(on?(w.length>1?n+' is with you. Tap to leave them out':n+' is with you, and stays: one of them always is'):'Bring '+n+' in')}" class="wh ${toneClass(c.id)}${on?' on':''}${c.id===sp.id?' sp':''}"${toneStyle(c.id)?` style="${toneStyle(c.id)}"`:''} data-wh="${esc(c.id)}"><i aria-hidden="true">${esc(c.initials||c.name.slice(0,2))}${phImg(c)}</i>${esc(c.name)}<span class="tk" aria-hidden="true">${on?'✓':''}</span></button>`}).join('')}<span class="whosay" id="whosay" aria-live="polite"></span></div>`}
   return `<div class="who whos" id="whos">${cs.map(c=>`<span class="wh ${toneClass(c.id)}${c.id===sp.id?' on':''}"${toneStyle(c.id)?` style="${toneStyle(c.id)}"`:''} data-wh="${esc(c.id)}"><i>${esc(c.initials||c.name.slice(0,2))}${phImg(c)}</i>${esc(c.name)}</span>`).join('')}</div>`};
-const markSpeaker=()=>{const sp=SPEAKER().id;room.querySelectorAll('[data-wh]').forEach(x=>x.classList.toggle('on',x.dataset.wh===sp))};
+const markSpeaker=()=>{const sp=SPEAKER().id,h=room.querySelector('#whos'),pick=h&&h.classList.contains('pick'),w=pick?WITH():null;
+  room.querySelectorAll('#whos [data-wh]').forEach(x=>{const id=x.dataset.wh;if(pick){const on=w.includes(id);x.classList.toggle('on',on);x.classList.toggle('sp',id===sp);x.setAttribute('aria-pressed',String(on));if(on&&w.length===1)x.setAttribute('aria-disabled','true');else x.removeAttribute('aria-disabled');const t=x.querySelector('.tk');if(t)t.textContent=on?'✓':''}else x.classList.toggle('on',id===sp)})};
+/* (v59) on the last question, who brings her first pieces: whoever's with her, said plainly, kept in step as she ticks */
+const bringLine=()=>{const w=WITH().map(nick);if(w.length<2)return w.length?`${w[0]} brings them.`:'';return `${w.slice(0,-1).join(', ')} and ${w[w.length-1]} share them, each bringing their own.`};
+function bringFix(){const b=$('bringwho');if(!b)return;if(!pickable()){b.remove();return}b.textContent=bringLine()}
+/* (v59) she brings one of hers in, or lets them go (never the last): the tiles' "me" and the line follow who speaks now,
+   and whoever's just come in says so. Focus stays on the name she tapped. */
+function toggleWith(id){const l=HERS();if(!pickable()||!l.includes(id))return;const w=WITH(),on=w.includes(id);
+  if(on&&w.length===1){const b=room.querySelector(`#whos [data-wh="${CSS.escape(id)}"]`);if(b){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope')}
+    /* said, not only shaken: for reduced motion and screen readers too */
+    const n=$('whosay');if(n){n.textContent='';setTimeout(()=>{n.textContent=`${nick(id)} stays: one of them is always with you.`},30)}return}
+  const was=SPK().id;S.with=on?w.filter(x=>x!==id):l.filter(x=>x===id||w.includes(x));
+  if(!WITH().includes(window.FOLDED_ASK))window.FOLDED_ASK=on&&id===window.FOLDED_ASK?WITH()[0]:window.FOLDED_ASK;
+  PEOPLE=peopleRows();const t=$('people');if(t&&STEPS[S.step]==='who'){t.innerHTML=tilesHtml()}
+  const h=room.querySelector('#whos');if(h)h.outerHTML=RY();wire();patch();
+  if(STEPS[S.step]==='who'&&S.who&&!isComp(S.who)&&(SPK().id!==was||!on)){say(HOST.voice(S.who).picked||'');chime()}markSpeaker();bringFix();
+  const nb=[...room.querySelectorAll('#whos [data-wh]')].find(x=>x.dataset.wh===id);if(nb)nb.focus({preventScroll:true})}
 /* the two ways a companion's own wardrobe can go: they answer and choose everything (she can still question any of
    it), or together (she goes through the questions; they still bring what they'd want). The same choice as "who
    decides" in the wardrobe (decides: 'them' or 'together'). */
@@ -131,7 +157,7 @@ const skipOwn=i=>STEPS[i]==='own'&&!ownStep();
 function go(d){let i=S.step+d;while(i>0&&i<STEPS.length-1&&skipOwn(i))i+=d;if(i<0||i>STEPS.length-1)return;S.step=i;screen()}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Build a screen once (with its entrance); after that, only patch what changed. */
-const tilesHtml=()=>PEOPLE.map(([n,ini,c,d,nm,sty,ph])=>`<button class="tile" data-n="${esc(n)}" aria-label="${esc(nm)}, ${esc(d)}"><span class="face ${c}"${sty?` style="${sty}"`:''} aria-hidden="true">${esc(ini)}${ph}</span><span>${esc(nm)}</span><small>${esc(d)}</small></button>`).join('');
+const tilesHtml=()=>PEOPLE.map(([n,ini,c,d,nm,sty,ph])=>`<button class="tile" data-n="${esc(n)}" aria-label="${esc(nm)}${d?', '+esc(d):''}"><span class="face ${c}"${sty?` style="${sty}"`:''} aria-hidden="true">${esc(ini)}${ph}</span><span>${esc(nm)}</span><small>${esc(d)}</small></button>`).join('');
 function screen(){
   document.querySelector('.app').classList.toggle('loading',LOADING);
   if(LOADING){room.innerHTML='<div class="loaddot" role="status" aria-label="Loading"></div>';return}
@@ -170,6 +196,7 @@ function screen(){
   if(s==='fetch'){h=`${past('What should I never bring?')}${RY()}
     <blockquote>Last one. How do you want me to bring them?</blockquote>
     <div class="tiles" id="ways">${[['make','Make them','I draw them with the image model you choose.'],['find','Find them','Real pieces from real shops.'],['both','Both','Some of each.']].map(([k,l,d])=>`<button class="tile" data-w="${k}"><span class="glyph">${ICON[k]}</span><span>${l}</span><small>${d}</small></button>`).join('')}</div>
+    ${pickable()?`<p class="placeline" id="bringwho" aria-live="polite">${esc(bringLine())}</p>`:''}
     <div class="followup wait" id="fu"><p class="sub">And how many of each, to start?</p>
       <div class="caps">${CAPS.map(([k,l])=>`<div class="cap"><b>${l}</b><div class="st"><button data-c="${k}" data-d="-1" aria-label="Fewer ${l}">−</button><span id="cap-${k}">${S.caps[k]}</span><button data-c="${k}" data-d="1" aria-label="More ${l}">+</button></div></div>`).join('')}</div>
       <div class="opts" id="opts"></div></div>
@@ -199,8 +226,11 @@ function followLine(el){if(!el||!el.isConnected)return;const prev=el.previousEle
   if(prev&&prev.getBoundingClientRect().top>H)return;const r=el.getBoundingClientRect();if(r.bottom<=H-8&&r.top>=0)return;
   el.scrollIntoView({block:'nearest',behavior:calmQ()?'auto':'smooth'})}
 function wire(){
-  room.querySelectorAll('#people .tile').forEach(b=>b.onclick=()=>{if(S.newWard)return;if(P(b.dataset.n).kind==='companion'&&HERS().includes(b.dataset.n))ADDR=b.dataset.n;   /* (v52) the companion she picked is the one who speaks in hers */
-  if(S.who!==b.dataset.n){S.who=b.dataset.n;S.whimsy=null;S.set=null;S.allStyles=null;S.shape=null;S.build=null;S.own=null;S.mode=isComp(S.who)?modeFor(S.who):null;S.modeSet=false}patch()});
+  room.querySelectorAll('#whos button[data-wh]').forEach(b=>b.onclick=()=>toggleWith(b.dataset.wh));
+  room.querySelectorAll('#people .tile').forEach(b=>b.onclick=()=>{if(S.newWard)return;if(P(b.dataset.n).kind==='companion'&&HERS().includes(b.dataset.n)){ADDR=b.dataset.n;window.FOLDED_ASK=ADDR}   /* (v52) the companion she picked is the one who speaks in hers */
+  if(S.who!==b.dataset.n){S.who=b.dataset.n;S.whimsy=null;S.set=null;S.allStyles=null;S.shape=null;S.build=null;S.own=null;S.mode=isComp(S.who)?modeFor(S.who):null;S.modeSet=false}patch();
+    /* (v58) the line at the top is a picker only while it's hers: redrawn as that changes */
+    const h=room.querySelector('#whos');if(h&&h.classList.contains('pick')!==pickable()){h.outerHTML=RY();wire();markSpeaker()}});
   const os=$('otherset');if(os)os.onclick=()=>{S.set=setOf()==='f'?'m':'f';S.shape=null;S.build=null;$('shapes').dataset.for='';patch()};
   const fw=$('fwd');if(fw)fw.onclick=()=>{if(STEPS[S.step]==='own'){S.step=STEPS.indexOf('think');screen();return}go(1)};
   const sk=$('skipon');if(sk)sk.onclick=()=>go(1);
@@ -222,7 +252,9 @@ function say(t){const r=$('ry');if(!r)return;markSpeaker();lineIn(r,SPEAKER(),t)
    voice(whose).chimes, one line per companion who has something to say. */
 let chimeT=null;
 function chime(){const r=$('chime');if(!r)return;clearTimeout(chimeT);const sp=SPEAKER().id,lines=(S.who&&HOST.voice(S.who).chimes)||{};
-  const by=COMPS().find(c=>c.id!==sp&&c.id!==S.who&&typeof lines[c.id]==='string'&&lines[c.id].trim());
+  /* (v59) one of those not with her: whoever's with her already has their say */
+  const withHer=S.who&&!isComp(S.who)&&pickable()?WITH():[];
+  const by=COMPS().find(c=>c.id!==sp&&c.id!==S.who&&!withHer.includes(c.id)&&typeof lines[c.id]==='string'&&lines[c.id].trim());
   if(!by){lineIn(r,{},'');return}
   chimeT=setTimeout(()=>{if(STEPS[S.step]==='who'&&$('chime'))lineIn(r,by,String(lines[by.id]).trim().slice(0,160))},900)}
 function patch(famChanged){
@@ -357,9 +389,13 @@ async function look(){
   const W=FoldedStore.normalize(raw),entry=FoldedStore.personEntry(W,P(S.who));
   /* a new wardrobe (v39) is only made here, as the first fill starts: cancelling before this leaves nothing behind. It carries its own
      answers, so the wardrobe it was made beside keeps its numbers, shades and styles. */
+  /* (v59) who brings the first fill, decided now: whoever's with her (a new wardrobe's questions don't ask, so it sends none) */
+  const withIds=pickable()?WITH().slice():null;
   let mineW=FoldedStore.currentWardrobe(entry),made=null;const prevId=mineW.id;
   if(S.newWard&&S.newWard.who===S.who){const nw=S.newWard;let nm=nw.name,k=2;while(entry.wardrobes.some(x=>x.name.toLowerCase()===nm.toLowerCase()))nm=`${nw.name} ${k++}`;
     made=FoldedStore.blankWardrobe(nm,nw.trend||'everyday');made.answers={};entry.wardrobes.push(made);entry.current=made.id;mineW=made;S.newWard=null;newBar()}
+  /* (v59) who was with her, kept on the wardrobe for its "Asking:" and its fetches */
+  if(withIds){if(withIds.length<HERS().length)mineW.with=withIds;else delete mineW.with}   /* all of hers: kept unset, so someone who joins later is with her too */
   const ans=mineW.answers||entry;
   ans.profile=Object.assign({},profile,{shadeList:wear,set:setOf()},allOn()?{allStyles:true}:{});delete ans.profile.shadeNames;delete ans.profile.avoidNames;delete ans.profile.styleNames;ans.caps={...S.caps};ans.way=S.way;ans.where=S.where.slice();W.started=true;W.last=S.who;
   /* the country she typed, kept once, because the host gave none */
@@ -379,7 +415,7 @@ async function look(){
     b.onclick=async()=>{b.disabled=true;if(await keep()){b.remove();if(msgLine)msgLine.remove();res()}else b.disabled=false}});
   await keep();await settle();if(!here())return;
   const sec=mineW.sections[0].name;let nid=FoldedStore.nextPieceId(W);
-  const req={fetchId:FoldedStore.fetchId(),who:S.who,decides:entry.decides,section:sec,wardrobe:mineW.name,trend:mineW.trend,plan,how:S.way,lean:[],whimsy:mineW.whimsy,note:'',have:mineW.pieces,purpose:'first',renderer:S.tool||null,profile};
+  const req={fetchId:FoldedStore.fetchId(),who:S.who,...(withIds?{with:withIds}:{}),decides:entry.decides,section:sec,wardrobe:mineW.name,trend:mineW.trend,plan,how:S.way,lean:[],whimsy:mineW.whimsy,note:'',have:mineW.pieces,purpose:'first',renderer:S.tool||null,profile};
   if(FoldedStore.finds(S.way)){req.where=S.where.slice();req.place=HPLACE||W.place||null}
   let n=0,said='',lst=0,lost=0;
   /* a piece's aside (docs/host.md): what they say as it goes on the rack, once, while the pulse above stays on */
@@ -568,7 +604,7 @@ async function peopleChanged(){
     const t=$('people');if(t&&!S.newWard){t.innerHTML=tilesHtml();wire()}
     const nb=room.querySelector('.nobody');if(nb&&PEOPLE.length)nb.remove();
     patch()}
-  if(s!=='think'){const h=room.querySelector('.who');if(h)h.outerHTML=RY();markSpeaker()}
+  if(s!=='think'){const h=room.querySelector('.who');if(h){h.outerHTML=RY();wire()}markSpeaker();bringFix()}
   /* a colour that changed reaches what is already showing: names beside lines, and who is looking */
   document.querySelectorAll('[data-who]').forEach(d=>{const b=d.querySelector('.spk');if(b){b.className='spk '+toneClass(d.dataset.who,'t-');setTone(b,d.dataset.who)}});
   if(s==='think'){const i=document.querySelector('#lookhead i');if(i){i.className=toneClass(SPEAKER().id);setTone(i,SPEAKER().id)}}

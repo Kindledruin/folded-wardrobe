@@ -375,6 +375,20 @@ select[data-fp]{position:absolute!important;width:1px!important;height:1px!impor
 .askwho button[aria-checked="true"]::before{content:"\2713";margin-right:5px;font-weight:700}
 .askwho button[aria-checked="true"] .pdot:not(.hasph){display:none}
 .askwho button .pdot{margin-right:6px;vertical-align:0}
+.withwho button{display:inline-flex;align-items:center;gap:0;color:inherit;opacity:.7}
+.withwho button[aria-pressed="true"]{opacity:1;font-weight:600;outline:2px solid var(--tone,var(--on-acc,var(--ink)));outline-offset:1px}
+.withwho button[aria-pressed="true"]::before{content:"\2713";margin-right:5px;font-weight:700}
+.withwho button[aria-pressed="true"] .pdot:not(.hasph){display:none}
+.withwho button .pdot{margin-right:6px;vertical-align:0}
+#withsay:empty{display:none}
+.bywho{flex-wrap:wrap}
+#nscard .bywho{display:inline-flex;max-width:100%}
+#nscard .bywho button{flex:0 0 auto;padding-left:22px;padding-right:22px}
+.bywho button{opacity:.7}
+.bywho button[aria-pressed="true"]{opacity:1;font-weight:600;outline:2px solid var(--tone,currentColor);outline-offset:1px}
+.bywho button[aria-pressed="true"]::before{content:"\2713";margin-right:5px;font-weight:700}
+.bywho button[aria-pressed="true"] .pdot:not(.hasph){display:none}
+.bywho button .pdot{margin-right:6px;vertical-align:0}
 .askline{display:block;margin-top:5px;font-size:12.5px;line-height:1.4;color:inherit;opacity:.9}
 .askbox+.sep{display:none}
 .sub>.sep:first-child{display:none}
@@ -868,7 +882,7 @@ function adoptBrief(w,sec,ev){const b=ev&&typeof ev.brief==='string'?FoldedStore
   const m=w.meta||(w.meta={});if(m[sec]&&m[sec].brief)return;m[sec]=Object.assign({},m[sec],{brief:b});persist();if(w===WR()&&S.sec===sec&&$('sub'))drawBrief()}
 const WR=(p=S.person)=>{const o=OWN[p];return o.wardrobes.find(w=>w.id===o.cur)||o.wardrobes[0]};
 function snapshot(){const people=Object.assign({},LOADED.people);PEOPLE.concat(LEFT).forEach(x=>{const o=OWN[x.id];if(!o)return;
-  people[x.id]=Object.assign({},o.extra,{decides:DECIDE[x.id]||null,current:o.cur,wardrobes:o.wardrobes.map(w=>({id:w.id,name:w.name,trend:w.trend,look:w.look||null,...(w.painter?{painter:w.painter}:{}),...(w.unpainted&&w.unpainted.length?{unpainted:w.unpainted}:{}),...(w.answers?{answers:w.answers}:{}),sections:Object.keys(w.secs).map(n=>({name:n,custom:w.custom.has(n),...(w.own&&w.own[n]?{own:w.own[n]}:{}),...(w.meta&&w.meta[n]?w.meta[n]:{})})),pieces:w.all.map(fromItem),outfits:w.outfits,whimsy:FoldedStore.whimsyOf(w.whimsy)}))})});
+  people[x.id]=Object.assign({},o.extra,{decides:DECIDE[x.id]||null,current:o.cur,wardrobes:o.wardrobes.map(w=>({id:w.id,name:w.name,trend:w.trend,look:w.look||null,...(w.painter?{painter:w.painter}:{}),...(w.with&&w.with.length?{with:w.with}:{}),...(w.unpainted&&w.unpainted.length?{unpainted:w.unpainted}:{}),...(w.answers?{answers:w.answers}:{}),sections:Object.keys(w.secs).map(n=>({name:n,custom:w.custom.has(n),...(w.own&&w.own[n]?{own:w.own[n]}:{}),...(w.meta&&w.meta[n]?w.meta[n]:{})})),pieces:w.all.map(fromItem),outfits:w.outfits,whimsy:FoldedStore.whimsyOf(w.whimsy)}))})});
   return Object.assign({version:2,started:true,last:S.person,people},SPLACE?{place:SPLACE}:{})}
 /* pictures of pieces that are gone are let go, but only once the save that no longer needs them has gone through */
 let FORGET=[];
@@ -991,8 +1005,12 @@ function drawCar(keepSub){
     $('sub').querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{DECIDE[S.person]=b.dataset.dec;drawCar();persist()})}
   /* (v53) who to ask, said plainly: a label, the names (each with their photo or colour, the picked one ticked), and under them a line that changes
      the moment she picks, saying who is answering and for what. No model call. Also changes the buttons that name them (askerUI). */
-  if(multi()){$('sub').insertAdjacentHTML('beforeend',`<span class="askbox"><span class="askrow"><span class="asklbl" id="asklbl">Asking:</span><span class="dec askwho" role="radiogroup" aria-labelledby="asklbl">${hers().map(id=>{const c=person(id);return `<button role="radio" data-ask="${esc(c.id)}" aria-checked="${askerId()===c.id}"${hostTone(c.id)?` class="tc" style="${toneStyle(c.id)}"`:''}>${phDot(c.id)}${esc(c.short||c.name)}</button>`}).join('')}</span></span><span class="askline" id="askline" aria-live="polite">${esc(askLine())}</span></span>`);
-    $('sub').querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{ASKWHO[S.person]=b.dataset.ask;$('sub').querySelectorAll('[data-ask]').forEach(o=>o.setAttribute('aria-checked',o===b));askerUI()})}
+  /* (v59) who's with her, changed right here: a toggle per companion of hers (never none), kept on the wardrobe (its `with`). "Asking:"
+     below offers only them, and Bring me more and a new section are shared between them. */
+  if(!isC()&&hers().length>1){const w=WITHW();$('sub').insertAdjacentHTML('beforeend',`<span class="askbox"><span class="askrow"><span class="asklbl" id="withlbl">With you:</span><span class="dec withwho" role="group" aria-labelledby="withlbl">${hers().map(id=>{const c=person(id),on=w.includes(id),n=c.short||c.name;return `<button type="button" data-with="${esc(c.id)}" aria-pressed="${on}"${on&&w.length===1?' aria-disabled="true"':''} title="${esc(on?(w.length>1?n+' is with you. Tap to leave them out':n+' is with you, and stays: one of them always is'):'Bring '+n+' in')}"${hostTone(c.id)?` class="tc" style="${toneStyle(c.id)}"`:''}>${phDot(c.id)}${esc(n)}</button>`}).join('')}</span></span><span class="askline" id="withsay" aria-live="polite"></span></span>`);
+    $('sub').querySelectorAll('[data-with]').forEach(b=>b.onclick=()=>toggleWithW(b.dataset.with))}
+  if(askRow()){$('sub').insertAdjacentHTML('beforeend',`<span class="askbox"><span class="askrow"><span class="asklbl" id="asklbl">Asking:</span><span class="dec askwho" role="radiogroup" aria-labelledby="asklbl">${WITHW().map(id=>{const c=person(id);return `<button role="radio" data-ask="${esc(c.id)}" aria-checked="${askerId()===c.id}"${hostTone(c.id)?` class="tc" style="${toneStyle(c.id)}"`:''}>${phDot(c.id)}${esc(c.short||c.name)}</button>`}).join('')}</span></span><span class="askline" id="askline" aria-live="polite">${esc(askLine())}</span></span>`);
+    $('sub').querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{ASKWHO[S.person]=b.dataset.ask;if(!isCompW(S.person))window.FOLDED_ASK=b.dataset.ask;$('sub').querySelectorAll('[data-ask]').forEach(o=>o.setAttribute('aria-checked',o===b));askerUI()})}
   $('sub').insertAdjacentHTML('beforeend',`<span class="sep"> · </span><button class="subbtn" id="ren">Rename</button>${CUSTOM.has(S.sec)?' · <button class="subbtn" id="rem">Remove</button>':''}${` · <button class="subbtn" id="sty" title="${ownFor(S.sec)?'This section has its own styles &amp; colours':'Use different styles and colours in this section'}">Styles &amp; colours</button>`}`);
   if($('sty'))$('sty').onclick=()=>openSectionStyles(S.sec,$('sty'));
   $('ren').onclick=renameSec;if(CUSTOM.has(S.sec))$('rem').onclick=removeSec;drawBrief()}
@@ -1053,12 +1071,12 @@ function buildRoom(){
   $('rp').style.background=bg(sl.c);
   /* filter by the other axis: colours inside a type room, types inside a colour room */
   const groups=byCol()?TYPES.map(([t,l])=>({k:t,l,n:sl.items.filter(x=>x.type===t).length})).filter(g=>g.n):FAMS.map(([f])=>({k:f,l:f,n:sl.items.filter(x=>x.fam===f).length,sw:SWATCH[f]})).filter(g=>g.n);
-  S.mode='close';ASK.n=null;
+  S.mode='close';ASK.n=null;BYW.ask=null;
   $('rhead').innerHTML=`<button class="back" id="back">‹ ${esc(S.sec)}</button><h2>${sl.title}<small id="rcount">${sl.items.length}</small></h2>
-    <button class="more${multi()?' mb':''}" id="more">${multi()?`<span>+ ${esc(forAsker(V().askMore))}</span>${askBy(forAsker(V().askMore))}`:`+ ${esc(V().askMore)}`}</button>
+    <button class="more${multi()?' mb':''}" id="more">${multi()?`<span>+ ${esc(V().askMore)}</span><small class="mby">${esc(fetchNames())} ${WITHW().length>1?'bring':'brings'}</small>`:`+ ${esc(V().askMore)}`}</button>
     <div class="filt" id="filt" role="group" aria-label="Show"></div>`;
   $('back').onclick=closeRoom;
-  $('more').onclick=()=>{S.mode='ask';drawAsk();showPanel()};
+  $('more').onclick=()=>{S.mode='ask';BYW.ask=null;drawAsk();showPanel()};
   drawFilt();
   const order=[...sl.items].sort((a,b)=>(b.isNew-a.isNew)||(a.id-b.id));
   $('rgrid').innerHTML=order.map(cellHtml).join('');
@@ -1134,17 +1152,56 @@ function actsFor(it){
    tabs speaks (ASKWHO, kept while Folded is open), else the first of her list; with more than one, every ask and fetch says who it is for (`to`). */
 const ASKWHO={};
 const hers=()=>{const me=person(S.person);return FoldedStore.companionsOf(me,PEOPLE)};
-const askerId=()=>{const l=hers();return l.includes(ASKWHO[S.person])?ASKWHO[S.person]:l[0]||null};
+/* (v58) else the one she picked at the questions (window.FOLDED_ASK, shared with them), else the first of her list */
+/* (v58) in hers, the latest pick wins, wherever she made it (here or at the questions); in a companion's, their own */
+const isCompW=id=>(person(id)||{}).kind==='companion';
+/* (v59) who's with her in this wardrobe: those she ticked at its questions (its `with`), else all of hers. "Asking:" offers
+   only them, and Bring me more and a new section are shared between them. A companion's own: theirs, as before. */
+const WITHW=()=>{const l=hers();if(isCompW(S.person))return l;const w=WR()&&WR().with,k=Array.isArray(w)?l.filter(x=>w.includes(x)):[];return k.length?k:l};
+const askerId=()=>{const l=WITHW(),f=window.FOLDED_ASK,a=ASKWHO[S.person];if(!isCompW(S.person)&&l.includes(f))return f;return l.includes(a)?a:l.includes(f)?f:l[0]||null};
 const toCtx=()=>hers().length>1?{to:askerId()}:{};
+/* (v59) a fetch (Bring me more, a new section): with several with her, `with` (the host shares it); with one, `to` them */
+const fetchCtx=(list)=>{if(isCompW(S.person)||hers().length<2)return {};const w=list&&list.length?list:WITHW();return w.length>1?{with:w.slice()}:{to:w[0]}};
+const nameOfW=id=>{const c=person(id);return c.short||c.name};
+const fetchNames=()=>{const w=WITHW().map(nameOfW);return w.length<2?(w[0]||''):`${w.slice(0,-1).join(', ')} and ${w[w.length-1]}`};
+const sharedFetch=()=>multi()&&WITHW().length>1;
+/* (v59) who brings one batch: Bring me more and a new
+   section each have a "Who brings these" row, any of hers (never none), starting on whoever's with her. It's for that batch only;
+   With you: above stays as it is. BYW holds each panel's pick while it's open. */
+const BYW={ask:null,ns:null};
+const byList=k=>{const l=hers(),b=BYW[k];const w=Array.isArray(b)?l.filter(x=>b.includes(x)):[];return w.length?w:WITHW()};
+const namesOf=list=>{const w=list.map(nameOfW);return w.length<2?(w[0]||''):`${w.slice(0,-1).join(', ')} and ${w[w.length-1]}`};
+const bySay=list=>list.length>1?`${namesOf(list)} will choose these, each bringing their own.`:`${namesOf(list)} will choose these.`;
+const byRow=(k,lc)=>{if(!multi())return '';const b=byList(k);return `<div class="byrow"><div class="${lc}" id="by-${k}-l">Who brings these</div><div class="seg bywho" role="group" aria-labelledby="by-${k}-l">${hers().map(id=>{const on=b.includes(id),n=nameOfW(id);return `<button type="button" data-bw="${esc(k)}" data-bid="${esc(id)}" aria-pressed="${on}"${on&&b.length===1?' aria-disabled="true"':''} title="${esc(on?(b.length>1?n+' brings some of these. Tap to leave them out':n+' brings these, and stays: one of them always does'):'Have '+n+' bring some too')}"${hostTone(id)?` class="tc" style="${toneStyle(id)}"`:''}>${phDot(id)}${esc(n)}</button>`}).join('')}</div><span class="tip byline" id="by-${k}-say" aria-live="polite">${esc(bySay(b))}</span></div>`};
+function wireBy(root,k){root.querySelectorAll(`[data-bw="${k}"]`).forEach(btn=>btn.onclick=()=>{const id=btn.dataset.bid,l=hers(),b=byList(k),on=b.includes(id),say=root.querySelector(`#by-${k}-say`);
+  if(on&&b.length===1){if(say){say.textContent='';setTimeout(()=>{say.textContent=`${nameOfW(id)} stays: one of them always brings these.`},30)}return}
+  const nb=on?b.filter(x=>x!==id):l.filter(x=>x===id||b.includes(x));BYW[k]=nb;
+  root.querySelectorAll(`[data-bw="${k}"]`).forEach(x=>{const o=nb.includes(x.dataset.bid);x.setAttribute('aria-pressed',String(o));if(o&&nb.length===1)x.setAttribute('aria-disabled','true');else x.removeAttribute('aria-disabled')});
+  if(say)say.textContent=bySay(nb)})}
 const answerer=()=>{const me=person(S.person);if(me.kind==='companion')return me.short||me.name;const c=askerId()&&PEOPLE.find(x=>x.id===askerId());return c?(c.short||c.name):(V().speaker||'')};
 const speakerName=()=>hers().length>1?answerer():(V().speaker||'');
 /* (v53) with several companions, the picked one's name is on everything they're about to do. multi(): her wardrobe, two or more to ask. forAsker(): a
    host's own button words ("Ask Rowan for one") with the host's speaker swapped for the picked one. askBy(): a short line under a button whose words don't
    already name them. askerUI(): what changes the moment she picks, with no model call. */
 const multi=()=>!isC()&&hers().length>1;
+/* (v59) the Asking: row: only with two or more with her (one with her: nothing to choose, but they're still named everywhere) */
+const askRow=()=>!isC()&&WITHW().length>1;
 const forAsker=t=>{const n=multi()?answerer():'',sp=V().speaker;t=String(t||'');return n&&sp&&sp!==n?t.split(sp).join(n):t};
 const askBy=t=>multi()&&!String(t).includes(answerer())?`<small class="mby">${esc(answerer())} brings</small>`:'';
-const askLine=()=>`${answerer()}'s answering for now: questions, talks and Bring me more.`;
+const askLine=()=>WITHW().length>1?`${answerer()}'s answering for now: questions and talks. ${fetchNames()} share Bring me more.`:`${answerer()}'s answering for now: questions, talks and Bring me more.`;
+/* (v59) she brings one of hers in, or lets them go, from the wardrobe itself: kept at once, everything that names them follows */
+function toggleWithW(id){const l=hers(),w=WITHW();if(isC()||!l.includes(id))return;const on=w.includes(id);
+  if(on&&w.length===1){const n=$('withsay');if(n){n.textContent='';setTimeout(()=>{n.textContent=`${nameOfW(id)} stays: one of them is always with you.`},30)}return}
+  const nw=on?w.filter(x=>x!==id):l.filter(x=>x===id||w.includes(x));
+  /* all of hers ticked is kept as unset: someone who joins her later is with her too */
+  if(nw.length===l.length)delete WR().with;else WR().with=nw;
+  if(!nw.includes(ASKWHO[S.person]))delete ASKWHO[S.person];if(window.FOLDED_ASK&&!nw.includes(window.FOLDED_ASK))window.FOLDED_ASK=nw[0];
+  persist();
+  /* while she's renaming or confirming a removal, that's left alone: only the two rows change, in place */
+  if(subBusy()){$('sub').querySelectorAll('[data-with]').forEach(b=>{const x=b.dataset.with,o=nw.includes(x);b.setAttribute('aria-pressed',String(o));if(o&&nw.length===1)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')})}
+  else drawCar();askerUI();
+  const say=$('withsay');if(say)say.textContent=nw.length>1?`${fetchNames()} are with you.`:`${fetchNames()} is with you.`;
+  const nb=$('sub')&&[...$('sub').querySelectorAll('[data-with]')].find(x=>x.dataset.with===id);if(nb)nb.focus({preventScroll:true})}
 function askerUI(){
   if($('askline'))$('askline').textContent=askLine();
   const ef=$('efill');if(ef&&ef.dataset.base!==undefined){ef.innerHTML=`${esc(forAsker(V().askMore))} →${askBy(forAsker(V().askMore))}`}
@@ -1501,7 +1558,7 @@ function drawAsk(){
   const sl=roomSlide(),t=sl.title.toLowerCase(),def=byCol()?5:limitOf(S.room),n=ASK.n??def;
   document.querySelectorAll('.pz.sel').forEach(b=>b.classList.remove('sel'));S.sel=null;
   $('close').innerHTML=`<div class="ask">
-    <h3>More ${t}?</h3>${multi()?`<p class="lead askby">${esc(answerer())} will choose these.</p>`:''}
+    <h3>More ${t}?</h3>${byRow('ask','lbl')}
     <p class="lead">${esc(V().limit)} limit for ${t} is ${def}. Change it just for this time.</p>
     <div><div class="lbl" id="nl">How many</div><div class="step" role="group" aria-labelledby="nl"><button data-st="-1" aria-label="Fewer">−</button><b id="nval" aria-live="polite">${n}</b><button data-st="1" aria-label="More">+</button></div><span class="tip" id="warn"></span></div>
     <div><div class="lbl" id="hl">How I get them</div><div class="seg" role="radiogroup" aria-labelledby="hl">${['make','find','both'].map(h=>`<button role="radio" data-h="${h}" aria-checked="${ASK.how===h}">${{make:'Make them',find:'Find them',both:'Both'}[h]}</button>`).join('')}</div><span class="tip" id="howtip">${esc(V().howTip[ASK.how])}</span></div>
@@ -1524,7 +1581,7 @@ function drawAsk(){
   wireDial('wd');
   $('anote').oninput=e=>ASK.note=e.target.value;
   $('nah').onclick=()=>{S.mode='close';drawClose()};
-  $('go').onclick=run;
+  wireBy($('close'),'ask');$('go').onclick=run;
 }
 /* what the questions found out, handed to the host with every fetch */
 let PROFILE={};
@@ -1705,9 +1762,9 @@ async function run(){
   /* a finished fill's card keeps its ids (pcount, lines) until it's cleared: never let them shadow this fetch's own */
   if($('newsec').hidden)$('nscard').innerHTML='';
   S.mode='fetch';S.filt='all';patchFilter();$('more').disabled=true;$('rgrid').scrollTo({top:0,behavior:'smooth'});
-  $('close').innerHTML=`<div class="think" aria-live="polite">${multi()?`<div class="thinkby">${esc(answerer())} is choosing</div>`:''}<h3>${esc(V().getting(n,t))}</h3><div class="prog"><i id="pbar"></i></div><div class="count" id="pcount">0 of ${n}</div><div class="lines" id="lines"></div>${NOW}${STOPBTN}</div>`;
+  $('close').innerHTML=`<div class="think" aria-live="polite">${multi()?`<div class="thinkby">${esc(namesOf(byList('ask')))} ${byList('ask').length>1?'are':'is'} choosing</div>`:''}<h3>${esc(V().getting(n,t))}</h3><div class="prog"><i id="pbar"></i></div><div class="count" id="pcount">0 of ${n}</div><div class="lines" id="lines"></div>${NOW}${STOPBTN}</div>`;
   const live=()=>S.token===token&&S.mode==='fetch';
-  const req={fetchId:FoldedStore.fetchId(),who:S.person,...toCtx(),decides:DECIDE[S.person]||null,section:S.sec,...briefReq(S.sec),plan:[{type:byCol()?'any':S.room,count:n,chosen:true}],fam:byCol()?S.room:null,how,...whereReq(how),lean:[...ASK.lean],whimsy:whimsyNow(),note:ASK.note,have:ALL.map(fromItem),purpose:'more',...(FoldedStore.isExtra(S.room)?{extras:S.room,...(metaFor(S.sec).level?{level:metaFor(S.sec).level}:{}),...(metaFor(S.sec).needs?{needs:metaFor(S.sec).needs}:{})}:{}),wardrobe:WR().name,trend:WR().trend,renderer:painterNow(),profile:profileFor(byCol()?'any':S.room,S.sec)};
+  const req={fetchId:FoldedStore.fetchId(),who:S.person,...fetchCtx(byList('ask')),decides:DECIDE[S.person]||null,section:S.sec,...briefReq(S.sec),plan:[{type:byCol()?'any':S.room,count:n,chosen:true}],fam:byCol()?S.room:null,how,...whereReq(how),lean:[...ASK.lean],whimsy:whimsyNow(),note:ASK.note,have:ALL.map(fromItem),purpose:'more',...(FoldedStore.isExtra(S.room)?{extras:S.room,...(metaFor(S.sec).level?{level:metaFor(S.sec).level}:{}),...(metaFor(S.sec).needs?{needs:metaFor(S.sec).needs}:{})}:{}),wardrobe:WR().name,trend:WR().trend,renderer:painterNow(),profile:profileFor(byCol()?'any':S.room,S.sec)};
   let k=0,made=0,found=0,lst=0,drawnL=0;const said={aside:''},lostIds=[];
   const F=FoldedStore.follow(HOST,HOST.fetchPieces(req),req);wireStop(F);const wr0=WR();
   try{for await(const ev of F){
@@ -1753,7 +1810,7 @@ const taken=n=>Object.keys(SECTIONS).some(k=>k.toLowerCase()===n.trim().toLowerC
 function openNew(){
   if(NS.running)return;
   if(S.room){S.room=null;S.mode='close';$('room').hidden=true}
-  NS.open=true;NS.name='';NS.own=null;NS.level='everyday';NS.needs=new Set();NS.types=mainOn();NS.counts={};NS.brief='';NS.briefOpen=false;
+  NS.open=true;BYW.ns=null;NS.name='';NS.own=null;NS.level='everyday';NS.needs=new Set();NS.types=mainOn();NS.counts={};NS.brief='';NS.briefOpen=false;
   $('car').hidden=true;$('newsec').hidden=false;drawTabs();drawNew();
   if(!calm())$('nscard').animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.2,.8,.2,1)'});
   $('nsname').focus();
@@ -1769,6 +1826,7 @@ function drawNew(){
     <div class="nsdial">${dialHtml('nseg','wn').replace('class="lbl"','class="nslbl"')}</div>
     <div class="nsown"><button class="nsghost" id="nsown" type="button">Styles &amp; colours for this section</button><span class="nswhy" id="nsownwhy" aria-live="polite">${NS.own?'This section will use its own styles &amp; colours.':''}</span></div>
     <div><div class="nslbl">What should I bring?</div><div class="nchips">${MAINT.map(([t,l])=>`<span class="nty${NS.types.has(t)?' on':''}" data-tyw="${t}"><button data-ty="${t}" aria-pressed="${NS.types.has(t)}">${l}</button><button class="ntc" data-tc="${t}" data-d="-1" aria-label="Fewer ${l.toLowerCase()}">−</button><b id="ntn-${t}" aria-live="polite">${nsCount(t)}</b><button class="ntc" data-tc="${t}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></span>`).join('')}</div><span class="nswhy" id="nswarn" aria-live="polite"></span></div>
+    ${multi()?`<div>${byRow('ns','nslbl')}</div>`:''}
     ${painterHtml()?`<div>${painterHtml()}</div>`:''}
     <div class="nsbrief"><button type="button" class="briefhd" id="nsbriefhd" aria-expanded="${NS.briefOpen}" aria-controls="nsbriefbody"><span class="bri" aria-hidden="true">${NS.briefOpen?'▾':'▸'}</span> View the prompt<span class="yours" id="nsyours"${NS.brief.trim()?'':' hidden'}>yours</span></button>
       <div class="briefbody" id="nsbriefbody"${NS.briefOpen?'':' hidden'}><textarea id="nsbriefta" rows="4" maxlength="900" aria-label="The prompt for this section" aria-describedby="nsbriefhint"></textarea>
@@ -1792,14 +1850,14 @@ function drawNew(){
   R.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{const k=b.dataset.tc;NS.counts[k]=Math.max(1,Math.min(MOST,nsCount(k)+ +b.dataset.d));$('ntn-'+k).textContent=NS.counts[k];
     if(!NS.types.has(k)){NS.types.add(k);const t=R.querySelector(`[data-ty="${k}"]`);t.setAttribute('aria-pressed','true');t.parentElement.classList.add('on');check()}
     $('nswarn').textContent=MAINT.some(([t])=>NS.types.has(t)&&nsCount(t)>20)?(V().tooMany||''):''});
-  wireDial('wn');$('nsown').onclick=()=>openSectionStyles(null,$('nsown'));$('nsno').onclick=closeNew;$('nsgo').onclick=makeSection;check();
+  wireBy($('nscard'),'ns');wireDial('wn');$('nsown').onclick=()=>openSectionStyles(null,$('nsown'));$('nsno').onclick=closeNew;$('nsgo').onclick=makeSection;check();
 }
 function makeSection(){
   const name=NS.name.trim();
   SECTIONS[name]=1;CUSTOM.add(name);if(NS.own)OWNS()[name]=NS.own;NS.own=null;
   const brief=FoldedStore.briefOf(NS.brief);NS.brief='';NS.briefOpen=false;   /* (v55) her own prompt, written before it was made: followed from the first fill, never overwritten */
   setMeta(name,{level:NS.level,needs:FoldedStore.metaOf({needs:[...NS.needs]}).needs,...(brief?{brief}:{})});   /* kept, so this section's extras know how dressed up it is and what it is for (v37) */
-  fillSection(name,MAINT.filter(([t])=>NS.types.has(t)).map(([t])=>({type:t,count:nsCount(t),chosen:true})),{purpose:'new-section',needs:[...NS.needs],level:NS.level});
+  fillSection(name,MAINT.filter(([t])=>NS.types.has(t)).map(([t])=>({type:t,count:nsCount(t),chosen:true})),{purpose:'new-section',needs:[...NS.needs],level:NS.level},{by:byList('ns')});
 }
 /* an empty section, filled from its own card */
 /* how many of each kind an empty section's card brings: her usual numbers to start, hers to change (0 leaves a kind out) */
@@ -1822,10 +1880,10 @@ async function fillSection(name,plan,extra,opts={}){
   let total=plan.reduce((a,x)=>a+x.count,0);const into=ALL;let how=opts.how||ASK.how;
   /* finding needs a country: asked once, if nobody has said one */
   if(finds(how)&&!placeNow()){const p=await askCountry($('nscard'));if(NS.token!==token)return false;if(!p)how='make'}
-  $('nscard').innerHTML=`<div class="nsthink" aria-live="polite"><div class="nshead"><span>${esc(speakerName())}</span><h2>${esc(opts.heading||'Filling '+name)}</h2></div>
+  $('nscard').innerHTML=`<div class="nsthink" aria-live="polite"><div class="nshead"><span>${esc(opts.by&&opts.by.length?namesOf(opts.by):speakerName())}</span><h2>${esc(opts.heading||'Filling '+name)}</h2></div>
     <div class="prog"><i id="pbar"></i></div><div class="count" id="pcount">0 of ${total}</div><div class="lines" id="lines"></div>${NOW}${STOPBTN}</div>`;
   drawTabs();persist();
-  const req=Object.assign({fetchId:FoldedStore.fetchId(),who:S.person,...toCtx(),decides:DECIDE[S.person]||null,section:name,...briefReq(name),plan,how,...whereReq(how),lean:[],whimsy:opts.whimsy?FoldedStore.whimsyOf(opts.whimsy):whimsyNow(),note:'',have:ALL.map(fromItem),wardrobe:WR().name,trend:WR().trend,renderer:painterNow(),profile:profileFor(plan.map(x=>x.type).find(t=>FoldedStore.isExtra(t))||'any',name)},extra);
+  const req=Object.assign({fetchId:FoldedStore.fetchId(),who:S.person,...fetchCtx(opts.by),decides:DECIDE[S.person]||null,section:name,...briefReq(name),plan,how,...whereReq(how),lean:[],whimsy:opts.whimsy?FoldedStore.whimsyOf(opts.whimsy):whimsyNow(),note:'',have:ALL.map(fromItem),wardrobe:WR().name,trend:WR().trend,renderer:painterNow(),profile:profileFor(plan.map(x=>x.type).find(t=>FoldedStore.isExtra(t))||'any',name)},extra);
   let done=0,lst=0;const said={aside:''},lostIds=[];
   const F=FoldedStore.follow(HOST,HOST.fetchPieces(req),req);wireStop(F);const wr0=WR();
   try{for await(const ev of F){
@@ -2407,7 +2465,7 @@ const ownOf=(D,x)=>{const e=FoldedStore.personEntry(D,x);
   DECIDE[x.id]=e.decides||x.decidesByDefault||(x.kind==='companion'?'them':null);
   const extra={};['profile','caps','way','where','extras','extrasStyles'].forEach(k=>{if(e[k]!=null)extra[k]=e[k]});
     return {cur:e.current,extra,wardrobes:e.wardrobes.map(w=>{const secs={};w.sections.forEach(sc=>secs[sc.name]=1);
-      return {id:w.id,name:w.name,trend:w.trend,look:w.look||null,painter:FoldedStore.painterOf(w.painter)||undefined,unpainted:FoldedStore.unpaintedOf(w.unpainted),answers:w.answers||null,secs,all:w.pieces.map(toItem),custom:new Set(w.sections.filter(sc=>sc.custom).map(sc=>sc.name)),meta:Object.fromEntries(w.sections.map(sc=>[sc.name,FoldedStore.metaOf(sc)]).filter(([,m])=>Object.keys(m).length)),own:Object.fromEntries(w.sections.filter(sc=>FoldedStore.ownOf(sc.own)).map(sc=>[sc.name,FoldedStore.ownOf(sc.own)])),whimsy:FoldedStore.whimsyOf(w.whimsy),outfits:(w.outfits||[]).map(o=>FoldedStore.outfitOf(o))}})};
+      return {id:w.id,name:w.name,trend:w.trend,look:w.look||null,painter:FoldedStore.painterOf(w.painter)||undefined,with:FoldedStore.withOf(w.with),unpainted:FoldedStore.unpaintedOf(w.unpainted),answers:w.answers||null,secs,all:w.pieces.map(toItem),custom:new Set(w.sections.filter(sc=>sc.custom).map(sc=>sc.name)),meta:Object.fromEntries(w.sections.map(sc=>[sc.name,FoldedStore.metaOf(sc)]).filter(([,m])=>Object.keys(m).length)),own:Object.fromEntries(w.sections.filter(sc=>FoldedStore.ownOf(sc.own)).map(sc=>[sc.name,FoldedStore.ownOf(sc.own)])),whimsy:FoldedStore.whimsyOf(w.whimsy),outfits:(w.outfits||[]).map(o=>FoldedStore.outfitOf(o))}})};
 };
 async function ingest(raw){
   const D=FoldedStore.normalize(raw);LOADED=JSON.parse(JSON.stringify(D));SPLACE=D.place||null;
@@ -2451,7 +2509,7 @@ async function peopleChanged(){
   PEOPLE=ps;
   document.querySelectorAll('#lines p[data-who] .spk').forEach(b=>{const w=b.parentElement.dataset.who;b.className='spk '+toneClass(w);setTone(b,w)});
   drawWho();
-  if(!PEOPLE.some(x=>x.id===S.person))switchTo(PEOPLE[0].id)}
+  if(!PEOPLE.some(x=>x.id===S.person))switchTo(PEOPLE[0].id);else if(S.mode!=='close'||!$('close').innerHTML)drawCar(true)}   /* (v59) With you: and Asking: follow who's here */
 if(HOST.onPeopleChanged)HOST.onPeopleChanged(peopleChanged);
 /* the questions were done again: read the wardrobe afresh (new pieces join what was there) and open it */
 window.wardPause=async()=>{try{await HOST.save(snapshot())}catch(e){return false}   /* (v57) saved first: if it fails, nothing is torn down and the wardrobe stays as it was, the banner says why */

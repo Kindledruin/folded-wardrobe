@@ -111,9 +111,13 @@ type Person = { id: string; name: string; short?: string; initials?: string; kin
 // old `companion` alone is a list of one, exactly as before; with both, `companion` comes first and the rest follow. Ids that aren't companions
 // in `people()` are ignored. With more than one, her wardrobe shows a small "who to ask" picker under the tabs (Rowan | Jude; the first is
 // picked), the picked companion's name goes on the answers, and Folded adds `to: companionId` (the one she picked) to the context of
-// ask(), talk() and fetchPieces() for her wardrobe, beside `who` (still her id). Answer as `to` when it's there. With one companion `to` is
-// never sent. It is on Bring me more and new-section / fill / extras fetches, not on the first fill or on repaints. The first screen's chime (voice(whose).chimes, keyed by companion id) still comes from any other companion here, and on the
-// first screen the companion whose tile she last picked speaks for her wardrobe (else the first of the list).
+// ask() and talk() for her wardrobe, beside `who` (still her id). Answer as `to` when it's there. With one companion `to` is never sent,
+// nor on repaints.
+// (v59) Who's with her: above her questions the names are toggles; she ticks any of them (one, two or all; never none; all to start, or
+// what her open wardrobe kept), and the ticked ones take turns asking. Her first fill carries `with: [companionId, ...]` and the wardrobe
+// keeps it as its `with`. After that, her Bring me more / new-section / fill / extras fetches carry `with` when two or more are with her
+// (share it between them, each their own), or `to` when one is. "Asking:" offers only those with her. The first screen's chime
+// (voice(whose).chimes, keyed by companion id) comes only from a companion here who isn't with her.
 // colour (v44, optional): `#rrggbb`, the colour this person has in your app. On a companion, Folded uses it wherever it colours them (their
 // face on the first question, their name beside the questions, their lines, and the name on each line they say while a wardrobe fills),
 // in place of its own three tones (green, blue and rose, by order). Without one (or with anything that is not `#rrggbb`) Folded keeps

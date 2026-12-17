@@ -48,7 +48,7 @@ const bad = `(ps) => { ps.find((x) => x.id === 'Sam').photo = '${PH.http}'; ps.f
   const pg = await open(plain, { size: { width: 1280, height: 820 } }); await toWardrobe(pg)
   const sub = await inR(pg, `(R) => R.querySelector('#sub').textContent`)
   check(!/pieces in/.test(sub) && !/by type|by colour/.test(sub), 'no count line under the tabs', sub)
-  check(/^\s*Asking:/.test(sub), 'the picker is first on the line, no stray dot before it', sub.slice(0, 40))
+  check(/^\s*With you:/.test(sub) && /Asking:/.test(sub), 'the pickers are first on the line (With you:, v59, then Asking:), no stray dot before them', sub.slice(0, 40))
   // A piece from each of them, new: the filter is "New", the tapes name each
   await inR(pg, `(R) => { const w = R.host; return true }`)
   const nf = await pg.evaluate(() => { const R = document.querySelector('#ward').shadowRoot; const b = R.querySelector('[data-f="new"]'); return b ? b.firstChild.textContent : null })
