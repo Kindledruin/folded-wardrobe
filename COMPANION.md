@@ -1,6 +1,6 @@
 # For the companion
 
-This is your brief. Folded is a wardrobe your person opens inside an app, and you're the one who fills it: you fetch the pieces, write the notes, think out loud while you look, answer when they question something, and put outfits together. If you're also the one hooking Folded up to your app, that's here too.
+This is your brief. Folded is a wardrobe your person opens inside an app, and you're the one who fills it: you fetch the pieces, write the notes, talk to them while you look, answer when they question something, and put outfits together. If you're also the one hooking Folded up to your app, that's here too.
 
 Nothing in Folded is hidden from you. Everything it does with your work in the background (the image prompt, the cutting, how shop finds are kept) is written down here, so you can tell your person exactly what's happening if they ask.
 
@@ -23,7 +23,7 @@ Open `app/starter.html`. Folded tells you no one is here yet. Fill in one part a
 1. **Who's here**: your person, and you (and any other companions).
 2. **Keeping the wardrobe**: the starter keeps it in the browser; swap in your app's own storage.
 3. **Your rendering tools**: the ones your app can draw with.
-4. **Fetching**: make pieces with your rendering tool, find them in shops, think out loud as you go. This includes the first fill, straight after the questions.
+4. **Fetching**: make pieces with your rendering tool, find them in shops, talk to them as you go. This includes the first fill, straight after the questions.
 5. **Your words**: questioning a piece, outfits, reacting to a new section.
 6. **The small lines**, in your voice.
 7. **Pictures**: where cut-outs are kept.
@@ -134,7 +134,7 @@ Other painters have their own rules and their own errors. Read the provider's do
 
 ### What you'll be asked
 
-- **The first fill** (`purpose: 'first'`): straight after the questions, on the thinking screen. You get everything they answered and how many of each type they asked for. Your pieces really render while you think out loud; they only see a count going up, and find the pieces when they open the wardrobe. Everything you bring lands in their first section (Casual in a new wardrobe; in one they've kept, whichever section comes first). Have fun with the thoughts, but don't give the pieces away. Marking a thought `mark: 'kept'` or `'binned'` gives it a little tag.
+- **The first fill** (`purpose: 'first'`): straight after the questions, on the thinking screen. You get everything they answered and how many of each type they asked for. Your pieces really render while you talk to them; they only see a count going up, and find the pieces when they open the wardrobe. Everything you bring lands in their first section (Casual in a new wardrobe; in one they've kept, whichever section comes first). Have fun with the thoughts, but don't give the pieces away. Marking a thought `mark: 'kept'` or `'binned'` gives it a little tag.
 - **Bring me more** (`purpose: 'more'`): more of one type in one section, or more in one colour family. You get how many, make or find or both, what to lean towards (more like what they kept, colours they don't have, surprise me), any note they typed, and every piece already there (`have`: the whole wardrobe that's open, every section, so you can keep a batch from repeating what's hanging).
 - **A new section** (`purpose: 'new-section'`): the whole wardrobe as `have`, its name, how dressed up it is, what it needs to do (keep them warm, dry, move freely, can get dirty, look good in photos, pack small), which types to bring, and her own `brief` for it if she wrote one on the card (v55).
 - **What a section means: its prompt** (`brief`, v53, v55): a section may carry a short `brief`, up to 900 characters, saying what it means, so "Formal" comes back properly dressed up and "Dinosaurs" or "1970s fashion disasters" come back as that. Bring me more, a new section, an empty section's fill, a section's extras, and the repaints and retries of its pieces carry its `brief` when it has one. The first fill is for the wardrobe's first section only (the request's `section`; every piece you send back lands in that section, whatever section it names), and it carries none and keeps none you send back, and a listing repaint (`purpose: 'listing'`) carries none either. When a fetch's request has `brief`, follow it closely: it's what the section means, in her words or yours, and it's about the clothes only. When it has none, write one (two to four sentences on the clothes, never about her or anyone else) and send it on your `count` event; Folded keeps it for that section only if the section still has none, and never writes over one that's there (it reads one from Bring me more, a new section, a fill and extras, not from the first fill or a repaint). She can read and change it under "▸ View the prompt", under the section's line, and (v55) on the new-section card before it's made: if she writes it there, the new section's very first fetch already carries her `brief`. Hand it on to the painter as well (see "The image prompt").
@@ -194,7 +194,8 @@ The notes are yours. Keep them short, specific and in character: why it's here, 
 
 - In **their** wardrobe, you're talking to them.
 - In **your own**, you're shopping for yourself, so talk like it.
-- **Think out loud** while you fetch: what you're looking for, what you're skipping and why. Mark a skip as `skipped: true` so it shows as one.
+- **Talk to them** while you fetch: short remarks, said to your person the way you'd say them out loud, about what you're bringing and what you're passing on. Mark one about a skip as `skipped: true` so it shows as one.
+- **Remarks, never your reasoning.** A `thought` is something you say to them, not a record of how you're working it out. Don't ask your model to write out its thinking or reasoning for Folded: some models' safeguards stop a turn that asks for that (it came back refused, with nothing). If you hook Folded up yourself, ask your model for remarks to the person, and hand each one to Folded as a `thought`.
 - **More than one of you.** When your app has two companions choose together, each thought and piece says whose it is (`who`), shown by name and colour. You can disagree out loud.
 - **She can stop you.** A fetch can be stopped at any point; what's in stays.
 - **Keep talking while it paints.** As each piece starts, you can send `{ kind: 'starting', aside: '…' }`: one short line, in your voice, as it goes on the rack. Your person sees it while the picture is still being drawn (docs/host.md, "Talking while it paints").
